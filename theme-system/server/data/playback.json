@@ -1,0 +1,23 @@
+{
+  "movie:demo:estreno-1": {
+    "protocol": "hls",
+    "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+    "audioTracks": [{ "index": 0, "lang": "es", "label": "Español", "default": true }, { "index": 1, "lang": "en", "label": "English", "default": false }],
+    "subtitles": [{ "lang": "es", "label": "Español" }],
+    "ttlSeconds": 300
+  },
+  "series:demo:estreno-2": {
+    "protocol": "hls",
+    "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+    "audioTracks": [{ "index": 0, "lang": "es", "label": "Español", "default": true }],
+    "subtitles": [],
+    "ttlSeconds": 300
+  },
+  "movie:demo:navidad-1": {
+    "protocol": "mp4",
+    "url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+    "audioTracks": [{ "index": 0, "lang": "es", "label": "Español", "default": true }],
+    "subtitles": [],
+    "ttlSeconds": 300
+  }
+}

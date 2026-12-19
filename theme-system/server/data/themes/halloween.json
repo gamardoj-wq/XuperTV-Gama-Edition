@@ -1,0 +1,48 @@
+{
+  "themeId": "halloween",
+  "name": "Halloween",
+  "enabled": true,
+  "activeFrom": "2026-10-01T00:00:00.000Z",
+  "activeUntil": "2026-11-03T03:59:59.000Z",
+  "colors": {
+    "primary": "#ff6b00",
+    "secondary": "#7b2ff7",
+    "accent": "#ffb347",
+    "surface": "#0c0a10",
+    "surfaceAlt": "#17131d",
+    "text": "#f6f1ea",
+    "textMuted": "#b7aebb",
+    "cardBorder": "rgba(255, 107, 0, 0.45)",
+    "bgGradient": "radial-gradient(1200px 700px at 75% -10%, #2b1334 0%, #0c0a10 55%, #070609 100%)",
+    "heroGradient": "linear-gradient(90deg, rgba(12,10,16,0.97) 0%, rgba(12,10,16,0.55) 55%, rgba(12,10,16,0) 100%)"
+  },
+  "assets": {
+    "logoUrl": "/assets/themes/default/logo.svg",
+    "splashBannerUrl": null,
+    "backgroundUrl": null,
+    "backgroundOpacity": 0.1,
+    "cardFrameUrl": null,
+    "badgeIconUrl": null
+  },
+  "animation": {
+    "type": "particles",
+    "particleKind": "confetti",
+    "particleDensity": 35,
+    "lottieOverlayUrl": null,
+    "lottieLoop": true,
+    "maxFps": 45,
+    "disableOnLowEnd": true
+  },
+  "seasonalRails": [
+    {
+      "id": "noche_de_brujas",
+      "title": "Noche de Brujas",
+      "cardType": "poster_vertical",
+      "priority": 3,
+      "badge": "halloween",
+      "activeFrom": "2026-10-01T00:00:00.000Z",
+      "activeUntil": "2026-11-03T03:59:59.000Z",
+      "itemIds": ["movie:demo:navidad-1", "movie:demo:top-1", "series:demo:serie-2"]
+    }
+  ]
+}

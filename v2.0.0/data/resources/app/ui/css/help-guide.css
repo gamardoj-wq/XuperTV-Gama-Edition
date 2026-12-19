@@ -1,0 +1,58 @@
+/* Guía de funcionamiento dentro de Ayuda y Feedback (PC) */
+#screen-settings .fb-guide {
+  position: absolute;
+  left: 65px;
+  right: 65px;
+  top: 165px;
+  bottom: 42px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+#screen-settings .fb-cols {
+  display: flex;
+  gap: 44px;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+#screen-settings .fb-col {
+  flex: 1 1 0;
+  min-width: 0;
+}
+#screen-settings .fb-sec {
+  margin: 0 0 24px;
+}
+#screen-settings .fb-h2 {
+  margin: 0 0 9px;
+  font-size: 27px;
+  line-height: 34px;
+  font-weight: 700;
+  color: #ff4d57;
+}
+#screen-settings .fb-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0 0 7px;
+  font-size: 23px;
+  line-height: 30px;
+  color: #c7d0da;
+}
+#screen-settings .fb-k {
+  flex: 0 0 auto;
+  color: #ffffff;
+  font-weight: 600;
+}
+#screen-settings .fb-txt {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+#screen-settings .fb-note {
+  flex: 0 0 auto;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid rgba(112, 112, 112, 0.35);
+  font-size: 18px;
+  line-height: 24px;
+  color: #8e98a5;
+}

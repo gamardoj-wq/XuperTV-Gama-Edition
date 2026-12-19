@@ -1,0 +1,21 @@
+/* =============================================================================
+   Quitar el marco dorado del vídeo en vivo en el menú principal
+   -----------------------------------------------------------------------------
+   FocusBorderView dibujaba un borde #C9A867 alrededor de `.live-focus`; al
+   pasar el ratón por el vídeo ese marco se superponía a los botones del menú
+   lateral izquierdo. Se desactiva por completo sin alterar el foco real.
+   ============================================================================= */
+
+#screen-home .live-focus.is-focused::after,
+#screen-home .live-focus:hover::after {
+  content: none !important;
+  display: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+#screen-home .live-focus.is-focused,
+#screen-home .live-focus:hover {
+  outline: none !important;
+  box-shadow: none !important;
+}

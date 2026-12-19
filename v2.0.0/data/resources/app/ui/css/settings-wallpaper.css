@@ -1,0 +1,104 @@
+/* =============================================================================
+   Fondo de la pantalla de Opciones/Ajustes — XuPer Tv Gama Edition 2.0
+   La imagen se ve detrás del menú lateral y de los paneles. Los fondos que
+   antes eran opacos pasan a ser translúcidos para dejar ver el paisaje, con
+   un tinte oscuro ligero que mantiene la legibilidad.
+   ============================================================================= */
+
+#screen-settings {
+  background-color: #05060c !important;
+  background-image:
+    linear-gradient(180deg, rgba(4, 7, 16, 0.40) 0%, rgba(4, 7, 16, 0.16) 45%, rgba(4, 7, 16, 0.55) 100%),
+    url("../images/settings-wallpaper.jpg") !important;
+  background-repeat: no-repeat !important;
+  background-position: center center !important;
+  background-size: cover !important;
+}
+
+/* Menú lateral: cristal oscuro en vez de color sólido. */
+#screen-settings .settings-menu {
+  background: linear-gradient(180deg, rgba(10, 13, 22, 0.74) 0%, rgba(10, 13, 22, 0.58) 100%) !important;
+  border-right: 1px solid rgba(148, 163, 184, 0.18) !important;
+}
+
+/* Paneles de contenido (Configuración, Mi cuenta, Addons, Ayuda…). */
+#screen-settings .settings-right {
+  background-color: transparent !important;
+}
+#screen-settings .settings-panel,
+#screen-settings .settings-sidebar,
+#screen-settings .account-panel,
+#screen-settings .addons-panel,
+.settings-panel.addons-panel.is-active {
+  background-color: rgba(8, 11, 19, 0.66) !important;
+  background-image: none !important;
+}
+
+/* Las tarjetas internas siguen oscuras pero algo translúcidas. */
+#screen-settings .settings-item,
+#screen-settings .account-action-btn {
+  background-color: rgba(18, 24, 38, 0.62) !important;
+}
+
+/* === Teclado numérico del Control parental === */
+.pl-keypad {
+  position: absolute; left: 80px; top: 440px; height: 42px; white-space: nowrap;
+}
+.pl-key {
+  display: inline-block; width: 38px; height: 40px; margin-right: 6px;
+  border-radius: 10px; background: rgba(18, 24, 38, 0.85);
+  border: 1px solid rgba(125, 211, 252, 0.42);
+  color: #fff; font-size: 17px; font-weight: 800; line-height: 40px;
+  text-align: center; vertical-align: top; cursor: pointer;
+}
+.pl-key.is-focused {
+  border-color: #fff; background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.55);
+}
+.pl-key-del { color: #fca5a5; }
+
+/* === Bordes resaltados de los botones de Opciones === */
+#screen-settings .settings-item,
+#screen-settings .settings-exit-btn,
+#screen-settings .account-action-btn,
+#screen-settings .history-tab,
+#screen-settings .gpu-prof-card,
+#screen-settings .dg-btn,
+#screen-settings .upd-btn,
+#screen-settings .sp-switch,
+#screen-settings .addon-item {
+  border-color: rgba(125, 211, 252, 0.42) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04) !important;
+}
+
+/* Controles sin borde base: se les añade uno visible. */
+#screen-settings .dg-btn,
+#screen-settings .sp-switch {
+  border: 1px solid rgba(125, 211, 252, 0.42) !important;
+}
+
+/* Ítem activo: borde azul más marcado (conserva la franja roja izquierda). */
+#screen-settings .settings-item.is-selected:not(.is-focused) {
+  border-color: rgba(125, 211, 252, 0.85) !important;
+  border-left-color: #e50914 !important;
+  box-shadow: inset 0 0 0 1px rgba(125, 211, 252, 0.22), 0 0 14px rgba(56, 189, 248, 0.16) !important;
+}
+
+/* Foco/ratón: borde blanco para seguir viéndose como el elemento activo. */
+#screen-settings .settings-item.is-focused,
+#screen-settings .settings-item:hover,
+#screen-settings .settings-exit-btn.is-focused,
+#screen-settings .settings-exit-btn:hover,
+#screen-settings .account-action-btn.is-focused,
+#screen-settings .account-action-btn:hover,
+#screen-settings .history-tab.is-focused,
+#screen-settings .history-tab:hover,
+#screen-settings .gpu-prof-card.is-focused,
+#screen-settings .gpu-prof-card:hover,
+#screen-settings .dg-btn.is-focused,
+#screen-settings .dg-btn:hover,
+#screen-settings .upd-btn.is-focused,
+#screen-settings .upd-btn:hover {
+  border-color: #ffffff !important;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.55), 0 8px 24px rgba(0, 0, 0, 0.55) !important;
+}

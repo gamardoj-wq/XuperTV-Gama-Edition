@@ -1,0 +1,45 @@
+{
+  "revision": "20261214200000-demo",
+  "generatedAt": "2026-12-14T20:00:00.000Z",
+  "items": [
+    { "id": "movie:demo:estreno-1", "title": "Horizonte Rojo", "poster": "/assets/posters/poster-1.svg", "backdrop": "/assets/posters/backdrop-1.svg", "year": 2026, "rating": 7.8, "category": "estrenos", "type": "movie", "seasons": 0, "episodes": 0, "badge": null, "tags": ["Acción", "Estreno"] },
+    { "id": "series:demo:estreno-2", "title": "La Última Señal", "poster": "/assets/posters/poster-2.svg", "backdrop": "/assets/posters/backdrop-2.svg", "year": 2026, "rating": 8.4, "category": "estrenos", "type": "series", "seasons": 2, "episodes": 18, "badge": null, "tags": ["Drama"] },
+    { "id": "anime:demo:estreno-3", "title": "Kaze no Uta", "poster": "/assets/posters/poster-3.svg", "backdrop": "/assets/posters/backdrop-3.svg", "year": 2026, "rating": 8.9, "category": "estrenos", "type": "anime", "seasons": 1, "episodes": 12, "badge": null, "tags": ["Anime"] },
+
+    { "id": "movie:demo:top-1", "title": "Ciudad de Ceniza", "poster": "/assets/posters/poster-4.svg", "backdrop": "/assets/posters/backdrop-4.svg", "year": 2025, "rating": 9.1, "category": "mas_visto", "type": "movie", "seasons": 0, "episodes": 0, "badge": null, "tags": ["Thriller"] },
+    { "id": "series:demo:top-2", "title": "Bajo la Marea", "poster": "/assets/posters/poster-5.svg", "backdrop": "/assets/posters/backdrop-5.svg", "year": 2024, "rating": 8.7, "category": "mas_visto", "type": "series", "seasons": 3, "episodes": 30, "badge": null, "tags": ["Misterio"] },
+    { "id": "kids:demo:top-3", "title": "Pipo y el Bosque", "poster": "/assets/posters/poster-6.svg", "backdrop": "/assets/posters/backdrop-6.svg", "year": 2025, "rating": 7.4, "category": "mas_visto", "type": "kids", "seasons": 1, "episodes": 24, "badge": null, "tags": ["Infantil"] },
+
+    { "id": "movie:demo:2026-1", "title": "Órbita 9", "poster": "/assets/posters/poster-7.svg", "backdrop": "/assets/posters/backdrop-7.svg", "year": 2026, "rating": 7.1, "category": "peliculas_2026", "type": "movie", "seasons": 0, "episodes": 0, "badge": null, "tags": ["Ciencia ficción"] },
+    { "id": "movie:demo:2026-2", "title": "El Jardín de Enero", "poster": "/assets/posters/poster-8.svg", "backdrop": "/assets/posters/backdrop-8.svg", "year": 2026, "rating": 6.9, "category": "peliculas_2026", "type": "movie", "seasons": 0, "episodes": 0, "badge": null, "tags": ["Drama"] },
+
+    { "id": "movie:demo:peli-1", "title": "Camino al Norte", "poster": "/assets/posters/poster-1.svg", "backdrop": "/assets/posters/backdrop-1.svg", "year": 2023, "rating": 7.6, "category": "peliculas", "type": "movie", "seasons": 0, "episodes": 0, "badge": null, "tags": ["Aventura"] },
+    { "id": "movie:demo:peli-2", "title": "Noche Sin Fin", "poster": "/assets/posters/poster-2.svg", "backdrop": "/assets/posters/backdrop-2.svg", "year": 2022, "rating": 7.0, "category": "peliculas", "type": "movie", "seasons": 0, "episodes": 0, "badge": null, "tags": ["Suspenso"] },
+
+    { "id": "series:demo:serie-1", "title": "Los Hermanos Valle", "poster": "/assets/posters/poster-3.svg", "backdrop": "/assets/posters/backdrop-3.svg", "year": 2025, "rating": 8.2, "category": "series", "type": "series", "seasons": 4, "episodes": 42, "badge": null, "tags": ["Drama"] },
+    { "id": "series:demo:serie-2", "title": "Ruta 40", "poster": "/assets/posters/poster-4.svg", "backdrop": "/assets/posters/backdrop-4.svg", "year": 2024, "rating": 7.7, "category": "series", "type": "series", "seasons": 2, "episodes": 16, "badge": null, "tags": ["Comedia"] },
+
+    { "id": "anime:demo:anime-1", "title": "Shinobi Academy", "poster": "/assets/posters/poster-5.svg", "backdrop": "/assets/posters/backdrop-5.svg", "year": 2026, "rating": 8.5, "category": "anime", "type": "anime", "seasons": 2, "episodes": 24, "badge": null, "tags": ["Anime"] },
+    { "id": "anime:demo:anime-2", "title": "Mecha Dawn", "poster": "/assets/posters/poster-6.svg", "backdrop": "/assets/posters/backdrop-6.svg", "year": 2025, "rating": 8.0, "category": "anime", "type": "anime", "seasons": 1, "episodes": 13, "badge": null, "tags": ["Mecha"] },
+
+    { "id": "kids:demo:kids-1", "title": "Gatitos Espaciales", "poster": "/assets/posters/poster-7.svg", "backdrop": "/assets/posters/backdrop-7.svg", "year": 2025, "rating": 7.9, "category": "kids", "type": "kids", "seasons": 1, "episodes": 20, "badge": null, "tags": ["Infantil"] },
+    { "id": "kids:demo:kids-2", "title": "El Tren de Colores", "poster": "/assets/posters/poster-8.svg", "backdrop": "/assets/posters/backdrop-8.svg", "year": 2024, "rating": 7.2, "category": "kids", "type": "kids", "seasons": 2, "episodes": 26, "badge": null, "tags": ["Infantil"] },
+
+    { "id": "movie:demo:navidad-1", "title": "Nochebuena en el Pueblo", "poster": "/assets/posters/poster-1.svg", "backdrop": "/assets/posters/backdrop-1.svg", "year": 2025, "rating": 7.3, "category": "navidad", "type": "movie", "seasons": 0, "episodes": 0, "badge": "navidad", "tags": ["Navidad", "Familiar"] },
+    { "id": "movie:demo:navidad-2", "title": "El Regalo Perdido", "poster": "/assets/posters/poster-2.svg", "backdrop": "/assets/posters/backdrop-2.svg", "year": 2024, "rating": 7.6, "category": "navidad", "type": "movie", "seasons": 0, "episodes": 0, "badge": "navidad", "tags": ["Navidad"] },
+    { "id": "series:demo:navidad-3", "title": "Trineo 24", "poster": "/assets/posters/poster-3.svg", "backdrop": "/assets/posters/backdrop-3.svg", "year": 2026, "rating": 8.1, "category": "navidad", "type": "series", "seasons": 1, "episodes": 6, "badge": "navidad", "tags": ["Navidad"] },
+    { "id": "movie:demo:navidad-4", "title": "Copos de Diciembre", "poster": "/assets/posters/poster-4.svg", "backdrop": "/assets/posters/backdrop-4.svg", "year": 2023, "rating": 6.8, "category": "navidad", "type": "movie", "seasons": 0, "episodes": 0, "badge": "navidad", "tags": ["Navidad"] },
+    { "id": "movie:demo:family-1", "title": "La Casa del Árbol", "poster": "/assets/posters/poster-5.svg", "backdrop": "/assets/posters/backdrop-5.svg", "year": 2025, "rating": 7.5, "category": "familia", "type": "movie", "seasons": 0, "episodes": 0, "badge": null, "tags": ["Familia"] },
+    { "id": "movie:demo:family-2", "title": "Un Viaje Sabroso", "poster": "/assets/posters/poster-6.svg", "backdrop": "/assets/posters/backdrop-6.svg", "year": 2024, "rating": 7.1, "category": "familia", "type": "movie", "seasons": 0, "episodes": 0, "badge": null, "tags": ["Familia"] },
+    { "id": "anime:demo:family-3", "title": "La Maga y el Faro", "poster": "/assets/posters/poster-7.svg", "backdrop": "/assets/posters/backdrop-7.svg", "year": 2026, "rating": 8.3, "category": "familia", "type": "anime", "seasons": 1, "episodes": 10, "badge": null, "tags": ["Familia", "Anime"] }
+  ],
+  "categories": [
+    { "id": "estrenos", "title": "Estrenos", "cardType": "hero", "order": 10, "itemIds": ["movie:demo:estreno-1", "series:demo:estreno-2", "anime:demo:estreno-3"] },
+    { "id": "mas_visto", "title": "Más Visto", "cardType": "poster_vertical", "order": 20, "itemIds": ["movie:demo:top-1", "series:demo:top-2", "kids:demo:top-3"] },
+    { "id": "peliculas_2026", "title": "Películas 2026", "cardType": "poster_vertical", "order": 30, "itemIds": ["movie:demo:2026-1", "movie:demo:2026-2"] },
+    { "id": "peliculas", "title": "Películas", "cardType": "poster_vertical", "order": 40, "itemIds": ["movie:demo:peli-1", "movie:demo:peli-2"] },
+    { "id": "series", "title": "Series", "cardType": "poster_vertical", "order": 50, "itemIds": ["series:demo:serie-1", "series:demo:serie-2"] },
+    { "id": "anime", "title": "Anime", "cardType": "poster_vertical", "order": 60, "itemIds": ["anime:demo:anime-1", "anime:demo:anime-2"] },
+    { "id": "kids", "title": "Kids", "cardType": "poster_vertical", "order": 70, "itemIds": ["kids:demo:kids-1", "kids:demo:kids-2"] }
+  ]
+}

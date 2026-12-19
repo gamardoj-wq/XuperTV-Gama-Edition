@@ -1,0 +1,37 @@
+{
+  "themeId": "default",
+  "name": "Xuper TV",
+  "enabled": true,
+  "activeFrom": "2020-01-01T00:00:00.000Z",
+  "activeUntil": "2099-12-31T23:59:59.000Z",
+  "colors": {
+    "primary": "#e50914",
+    "secondary": "#1f6feb",
+    "accent": "#ffd166",
+    "surface": "#0b0e12",
+    "surfaceAlt": "#13181f",
+    "text": "#f5f7fa",
+    "textMuted": "#9aa3b1",
+    "cardBorder": "rgba(255, 255, 255, 0.14)",
+    "bgGradient": "radial-gradient(1100px 650px at 75% -10%, #1a2230 0%, #0b0e12 60%, #07090c 100%)",
+    "heroGradient": "linear-gradient(90deg, rgba(11,14,18,0.97) 0%, rgba(11,14,18,0.55) 55%, rgba(11,14,18,0) 100%)"
+  },
+  "assets": {
+    "logoUrl": "images/logo-mark.png",
+    "splashBannerUrl": null,
+    "backgroundUrl": null,
+    "backgroundOpacity": 0,
+    "cardFrameUrl": null,
+    "badgeIconUrl": null
+  },
+  "animation": {
+    "type": "none",
+    "particleKind": "stars",
+    "particleDensity": 0,
+    "lottieOverlayUrl": null,
+    "lottieLoop": true,
+    "maxFps": 60,
+    "disableOnLowEnd": true
+  },
+  "seasonalRails": []
+}

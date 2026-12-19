@@ -1,0 +1,34 @@
+/* =============================================================================
+   Botón de favorito en la lista lateral de canales
+   -----------------------------------------------------------------------------
+   La estrella es absoluta y antes quedaba encima del nombre cuando el título
+   era largo. Se ensancha el botón y se reserva su espacio al final de la fila
+   para que el texto se recorte con "..." antes de llegar a la estrella.
+   ============================================================================= */
+
+.live-list .live-row {
+  padding-right: 80px !important;
+}
+
+.live-row .channel-star {
+  right: 14px !important;
+  width: 52px !important;
+  height: 52px !important;
+  line-height: 52px !important;
+  font-size: 28px !important;
+}
+
+.live-row .row-name {
+  padding-right: 0 !important;
+}
+
+/* El botón ensanchado mantiene el mismo aspecto al enfocarlo. */
+.live-row .channel-star.is-focused {
+  box-shadow: 0 0 0 2px #ffffff, 0 4px 12px rgba(0, 0, 0, 0.45) !important;
+}
+
+/* Estrella del menu superior encendida cuando el filtro Favoritos esta activo */
+#screen-home #home-notify .notify-item.favorite.is-active .n-normal {
+  color: #ffd34d !important;
+  filter: drop-shadow(0 0 6px rgba(255, 211, 77, 0.6));
+}

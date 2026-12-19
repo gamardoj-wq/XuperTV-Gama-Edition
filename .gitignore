@@ -1,7 +1,7 @@
 node_modules/
-android-tv/
-backups/
-updates/
+/android-tv/
+/backups/
+/updates/
 *.zip
 *.apk
 *.exe
@@ -12,4 +12,4 @@ updates/
 *.log
 cine-catalog/.pytest_cache/
 **/__pycache__/
-data/
+/data/

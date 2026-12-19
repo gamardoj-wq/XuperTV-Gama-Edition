@@ -1,0 +1,67 @@
+/* Requisitos, componentes y recomendaciones en Sobre nosotros (PC) */
+#screen-settings .about-intro {
+  position: absolute;
+  left: 52px;
+  right: 52px;
+  top: 200px;
+  font-size: 20px;
+  line-height: 28px;
+  color: #c7d0da;
+}
+#screen-settings .about-wrap {
+  position: absolute;
+  left: 52px;
+  right: 52px;
+  top: 248px;
+  bottom: 44px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+#screen-settings .about-grid {
+  display: flex;
+  gap: 34px;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+#screen-settings .about-col {
+  flex: 1 1 0;
+  min-width: 0;
+}
+#screen-settings .about-sec {
+  margin: 0 0 16px;
+}
+#screen-settings .about-h2 {
+  margin: 0 0 10px;
+  font-size: 26px;
+  line-height: 33px;
+  font-weight: 700;
+  color: #ff4d57;
+}
+#screen-settings .about-item {
+  position: relative;
+  margin: 0 0 8px;
+  padding-left: 17px;
+  font-size: 21px;
+  line-height: 28px;
+  color: #c7d0da;
+}
+#screen-settings .about-item:before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 9px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ff4d57;
+}
+#screen-settings .about-footer {
+  flex: 0 0 auto;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid rgba(112, 112, 112, 0.35);
+  font-size: 16px;
+  line-height: 22px;
+  color: #8e98a5;
+}

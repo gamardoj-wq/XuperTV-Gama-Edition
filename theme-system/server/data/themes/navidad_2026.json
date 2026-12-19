@@ -1,0 +1,58 @@
+{
+  "themeId": "navidad_2026",
+  "name": "Navidad 2026",
+  "enabled": true,
+  "activeFrom": "2026-12-01T00:00:00.000Z",
+  "activeUntil": "2027-01-07T03:59:59.000Z",
+  "colors": {
+    "primary": "#c1121f",
+    "secondary": "#0b6e4f",
+    "accent": "#f4c430",
+    "surface": "#0f1418",
+    "surfaceAlt": "#161d22",
+    "text": "#f7f4ec",
+    "textMuted": "#b9b3a6",
+    "cardBorder": "rgba(244, 196, 48, 0.45)",
+    "bgGradient": "radial-gradient(1200px 700px at 80% -10%, #3a0d12 0%, #101418 55%, #080b0e 100%)",
+    "heroGradient": "linear-gradient(90deg, rgba(15,20,24,0.97) 0%, rgba(15,20,24,0.55) 55%, rgba(15,20,24,0) 100%)"
+  },
+  "assets": {
+    "logoUrl": "/assets/themes/navidad/logo.svg",
+    "splashBannerUrl": "/assets/themes/navidad/splash.svg",
+    "backgroundUrl": "/assets/themes/navidad/background.svg",
+    "backgroundOpacity": 0.18,
+    "cardFrameUrl": "/assets/themes/navidad/card-frame.svg",
+    "badgeIconUrl": "/assets/themes/navidad/badge.svg"
+  },
+  "animation": {
+    "type": "particles",
+    "particleKind": "snow",
+    "particleDensity": 55,
+    "lottieOverlayUrl": null,
+    "lottieLoop": true,
+    "maxFps": 60,
+    "disableOnLowEnd": true
+  },
+  "seasonalRails": [
+    {
+      "id": "especial_navidad",
+      "title": "Especial de Navidad",
+      "cardType": "poster_vertical",
+      "priority": 5,
+      "badge": "navidad",
+      "activeFrom": "2026-12-01T00:00:00.000Z",
+      "activeUntil": "2027-01-07T03:59:59.000Z",
+      "itemIds": ["movie:demo:navidad-1", "movie:demo:navidad-2", "series:demo:navidad-3", "movie:demo:navidad-4"]
+    },
+    {
+      "id": "cine_familia",
+      "title": "Cine en Familia",
+      "cardType": "backdrop_horizontal",
+      "priority": 10,
+      "badge": null,
+      "activeFrom": "2026-12-01T00:00:00.000Z",
+      "activeUntil": "2027-01-07T03:59:59.000Z",
+      "itemIds": ["movie:demo:family-1", "movie:demo:family-2", "anime:demo:family-3"]
+    }
+  ]
+}
