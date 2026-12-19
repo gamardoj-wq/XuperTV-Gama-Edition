@@ -83,6 +83,94 @@
     }
     return bestIdx1080 >= 0 ? bestIdx1080 : bestIdxAny;
   }
+  function clearMediaWatchdog(video) {
+    if (!video || !video.__xuperLiveWatchdog) return;
+    var w = video.__xuperLiveWatchdog;
+    video.__xuperLiveWatchdog = null;
+    try { clearInterval(w.timer); } catch (_) {}
+  }
+  function startLiveWatchdog(video, loadSeq, opts) {
+    clearMediaWatchdog(video);
+    var w = {
+      timer: null,
+      createdAt: Date.now(),
+      lastT: Number(video.currentTime) || 0,
+      lastAt: Date.now(),
+      lastDec: Number(video.webkitDecodedFrameCount || 0),
+      lastDecAt: Date.now(),
+      lastActAt: 0,
+      recoveries: 0
+    };
+    video.__xuperLiveWatchdog = w;
+    w.timer = setInterval(function () {
+      if (video.__xuperLoadSeq !== loadSeq || video.__xuperLiveWatchdog !== w) {
+        clearMediaWatchdog(video);
+        return;
+      }
+      var eng = current(video);
+      if (!eng || !eng.instance) return;
+      var now = Date.now();
+      var t = Number(video.currentTime) || 0;
+      var dec = Number(video.webkitDecodedFrameCount || 0);
+      try {
+        if (video.paused || video.ended || now - w.createdAt < 7000) {
+          w.lastT = t; w.lastAt = now; w.lastDec = dec; w.lastDecAt = now;
+          return;
+        }
+        if (Math.abs(t - w.lastT) > 0.05) { w.lastT = t; w.lastAt = now; }
+        if (dec !== w.lastDec) { w.lastDec = dec; w.lastDecAt = now; }
+        var timeStalled = now - w.lastAt >= 4500;
+        var framesStalled = Number(video.videoWidth) > 0 && now - w.lastDecAt >= 6500;
+        if ((!timeStalled && !framesStalled) || now - w.lastActAt < 4000) return;
+        w.lastActAt = now;
+        var jumped = false;
+        try {
+          if (video.buffered && video.buffered.length) {
+            for (var i = 0; i < video.buffered.length; i++) {
+              var bs = video.buffered.start(i);
+              if (bs > t + 0.25) {
+                video.currentTime = bs + 0.06;
+                jumped = true;
+                break;
+              }
+            }
+          }
+        } catch (_) {}
+        if (jumped) {
+          w.lastT = Number(video.currentTime) || 0;
+          w.lastAt = Date.now();
+          play(video);
+          return;
+        }
+        if (eng.kind === "hls") {
+          var h = eng.instance;
+          w.recoveries++;
+          if (w.recoveries >= 3 && opts && typeof opts.reload === "function") {
+            w.recoveries = 0;
+            opts.reload();
+            return;
+          }
+          var livePos = Number(h && h.liveSyncPosition);
+          if (isFinite(livePos) && livePos > t + 0.5) {
+            try {
+              video.currentTime = livePos + 0.05;
+              w.lastT = Number(video.currentTime) || 0;
+              w.lastAt = Date.now();
+              play(video);
+            } catch (_) {}
+            try { if (h && typeof h.startLoad === "function") h.startLoad(); } catch (_) {}
+            return;
+          }
+          try { if (h && typeof h.startLoad === "function") h.startLoad(); } catch (_) {}
+          try { if (h && typeof h.recoverMediaError === "function") h.recoverMediaError(); } catch (_) {}
+          return;
+        }
+        if (eng.kind === "mpegts") {
+          try { if (eng.instance && typeof eng.instance.seekToLiveEdge === "function") eng.instance.seekToLiveEdge(); } catch (_) {}
+        }
+      } catch (_) {}
+    }, 1000);
+  }
   function stop(video) {
     if (!video || video.__xuperStopping) return;
     try {
@@ -91,6 +179,7 @@
         video.__xuperAudioOnlyTimer = null;
       }
     } catch (_) {}
+    clearMediaWatchdog(video);
     var engine = current(video);
     remember(video, null);
     if (engine) {
@@ -263,6 +352,20 @@
     url = sourceFor(video, url);
     if (!url) return;
     var loadSeq = video.__xuperLoadSeq = (video.__xuperLoadSeq || 0) + 1;
+    clearMediaWatchdog(video);
+    if (!options._watchdogReload) video.__xuperWatchdogReloads = 0;
+    var liveWatchdogOpts = null;
+    if (options.isLive && !/(?:^|\s)live-preview-video(?:\s|$)/.test(String(video.className || ""))) {
+      liveWatchdogOpts = {
+        reload: function () {
+          if (video.__xuperLoadSeq !== loadSeq) return;
+          var attempt = (video.__xuperWatchdogReloads || 0) + 1;
+          if (attempt > 4) return;
+          video.__xuperWatchdogReloads = attempt;
+          load(video, url, Object.assign({}, options, { _watchdogReload: true }));
+        }
+      };
+    }
     if (!/^blob:/i.test(String(url))) video.__xuperSourceUrl = url;
     video.__xuperLiveTsUrl = /\/liveTs\?/i.test(url) ? url : "";
     var gateway = needsGateway(url) || needsGateway(options.sourceUrl);
@@ -420,6 +523,7 @@
       } finally {
         video.__xuperMediaAttachGuard = false;
       }
+      if (liveWatchdogOpts) startLiveWatchdog(video, loadSeq, liveWatchdogOpts);
       video.classList.add("is-active");
       return;
     }
@@ -536,12 +640,14 @@
       } finally {
         video.__xuperMediaAttachGuard = false;
       }
+      if (tsIsLive && liveWatchdogOpts) startLiveWatchdog(video, loadSeq, liveWatchdogOpts);
       return;
     }
     video.src = url;
     video.load();
     video.classList.add("is-active");
     play(video);
+    if (liveWatchdogOpts) startLiveWatchdog(video, loadSeq, liveWatchdogOpts);
   }
   window.XuperDesktopMedia = { load: load, stop: stop, current: current, pickHighestVideoLevel: pickHighestVideoLevel };
 })();

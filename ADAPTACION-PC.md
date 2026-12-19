@@ -828,6 +828,16 @@ Reaplicar los puntos 1 y 2 (el 3 y 4 son configuración de usuario) o conservar 
       **12 en paralelo con 5 s** para no descartar canales lentos (la lista
       curada de SuperXLatino respondía 39/40 con 6 s y solo ~89 % con 3,5 s).
 
+130. **Directo estable en todos los canales: reintentos CDN, vigilancia de congelamiento y renovación de sesión**
+    - Reporte del usuario: A&E HD también se congela; se generalizó la corrección a todo el directo.
+    - Causa 1: el CDN del proveedor devuelve 502/503/504/429 transitorios en segmentos concretos y el proxy cacheaba esas respuestas de error (`max-age=120`), de modo que Chromium seguía pidiendo el segmento fallido.
+    - Causa 2: si el portal renueva sesión o el proveedor invalida la sesión de reproducción, el token del directo quedaba respondiendo 409/403/401 de forma permanente; el reproductor reutilizaba el mismo token y no abría el canal.
+    - `service/proxy.js`: `forward` reintenta hasta 4 veces con conexión nueva (`_freshConn`, `resolvedIp: ""`) ante 502/503/504/429; las respuestas no-2xx se envían con `Cache-Control: no-store, no-cache, must-revalidate`. Nuevo `setTokenRefresh`: ante 409/403/401 de un token de directo, re-resuelve el canal con `resolveLive(force)`, actualiza URL/cabeceras/IP en el token y reintenta una vez; peticiones concurrentes comparten un único refresco y se limita a uno cada 8 s. El handler `/hls/` pasa `tokenObj` para que los segmentos también puedan refrescar.
+    - `service/index.js`: al crear el token en `resolveLive` registra el refresco mediante `magis.resolveLive(..., force)` + `dnsx.resolve`.
+    - `ui/js/desktop-media.js`: watchdog de directo cada 1 s (`clearMediaWatchdog`/`startLiveWatchdog`): si `currentTime` no avanza en 4,5 s o no se decodifican fotogramas en 6,5 s, salta al siguiente rango bufferizado, luego a `hls.liveSyncPosition`/`startLoad`/`recoverMediaError` y tras 3 recuperaciones recarga la fuente (máximo 4 recargas). Se limpia al parar/cambiar de canal y se activa en HLS, mpegts y vídeo nativo, salvo la vista previa.
+    - Verificado en real: Reproductor 1 A&E HD 90 s y 45 s continuos sin 503 visibles ni saltos; ECDF 30 s y 20 s con pausas breves recuperadas solas; Reproductor 2 A&E HD 30 s y 20 s estable tras descartar un token viejo que respondía 409; AMC HD 25 s y La Granja VIP 1 HD 20 s con un solo FFmpeg al cambiar de canal. Prueba aislada del refresco: dos peticiones concurrentes que reciben 409 comparten un solo refresco y ambas terminan en 200; si el refresco falla se devuelve 502.
+    - Cache-buster: `desktop-media.js?v=2.0.24`.
+
 129. **Corregido el congelamiento del directo: secuencia HLS normalizada**
     - Reporte: los canales en vivo se congelaban ("Cargando vídeo…") al cabo de
       unos segundos, sobre todo en el Reproductor 1 (HLS).

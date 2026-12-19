@@ -185,6 +185,11 @@ function add(e, t, r, n, o, live, is247) {
   }
   return s;
 }
+/* Un token de directo puede quedar con credenciales caducadas si el portal
+   renovo sesion o si el proveedor invalido la sesion de reproduccion. El
+   servicio registra aqui una funcion que vuelve a resolver el canal para
+   actualizar URL/cabeceras sin cambiar el token que ya usa el reproductor. */
+function setTokenRefresh(e,t){var r=tokens[e];if(r&&"function"==typeof t)r.refreshLive=t;}
 function addSubtitle(e) {
   var t = crypto.randomBytes(12).toString("hex");
   for (
@@ -535,7 +540,7 @@ function forward(e, t, r, n) {
         var a = mediaRequest(r, "HEAD" === e.method ? "HEAD" : "GET", o, s),
           i = a.secure,
           l = a.options;
-        if (e._freshSocketRetry) l.agent = !1;
+        if (e._freshSocketRetry || r._freshConn) l.agent = !1;
         if (t.socket)
           try {
             t.socket.setNoDelay(!0);
@@ -600,6 +605,85 @@ function forward(e, t, r, n) {
               p(),
               forward(e, t, r, n)
             );
+          /* Si el proveedor invalido la sesion del directo (HTTP 409/403/401),
+             re-resolver el canal y reintentar una vez con credenciales nuevas.
+             Varias peticiones simultaneas comparten el mismo refresco. */
+          var tokenObj = r && r.tokenObj ? r.tokenObj : (r && typeof r.refreshLive === "function" ? r : null);
+          if (
+            (stCode === 409 || stCode === 403 || stCode === 401) &&
+            !r._liveRefreshTried &&
+            tokenObj &&
+            typeof tokenObj.refreshLive === "function" &&
+            (!tokenObj._refreshUntil || Date.now() >= tokenObj._refreshUntil)
+          ) {
+            var finishLiveRefresh = function (err, upd) {
+              if (t.finished || t.writableEnded || t.destroyed) return;
+              if (err || !upd || !upd.url) {
+                try {
+                  t.writeHead(502, {
+                    "Content-Type": "text/plain",
+                    "Access-Control-Allow-Origin": "*",
+                    "Cache-Control": "no-store",
+                  });
+                  t.end("live session refresh failed");
+                } catch (_) {}
+                return;
+              }
+              tokenObj.url = upd.url;
+              if (upd.headers) tokenObj.headers = upd.headers;
+              tokenObj.backupUrls = normalizeBackups(upd.backupUrls);
+              tokenObj.backupIndex = 0;
+              tokenObj.resolvedIp = upd.resolvedIp || "";
+              tokenObj._refreshUntil = Date.now() + 8000;
+              var retryCfg = Object.assign({}, r, {
+                _liveRefreshTried: true,
+                _freshConn: true,
+                headers: tokenObj.headers,
+                backupUrls: tokenObj.backupUrls,
+                backupIndex: 0,
+                resolvedIp: tokenObj.resolvedIp,
+              });
+              if (!r.tokenObj) retryCfg.url = tokenObj.url;
+              forward(e, t, retryCfg, n);
+            };
+            if (tokenObj._refreshWaiters) {
+              tokenObj._refreshWaiters.push(finishLiveRefresh);
+            } else {
+              tokenObj._refreshWaiters = [finishLiveRefresh];
+              var settleLiveRefresh = function (err, upd) {
+                var ws = tokenObj._refreshWaiters || [];
+                tokenObj._refreshWaiters = null;
+                for (var wi = 0; wi < ws.length; wi++) {
+                  try { ws[wi](err, upd); } catch (_) {}
+                }
+              };
+              try { tokenObj.refreshLive(settleLiveRefresh); }
+              catch (re) { settleLiveRefresh(re); }
+            }
+            try { o.resume(); } catch (_) {}
+            p();
+            return;
+          }
+          /* CDN del proveedor devuelve 503/502/504 esporadicos en segmentos
+             concretos (a veces durante varios segundos). Reintentar aquí con
+             conexión nueva evita que el reproductor se quede congelado
+             reintentando un error que además no debe quedar en caché. */
+          var transientStatus = stCode === 502 || stCode === 503 || stCode === 504 || stCode === 429;
+          if (transientStatus && (r._cdnRetries || 0) < 4 && !t.headersSent) {
+            var cdnAttempt = (r._cdnRetries || 0) + 1;
+            try { o.resume(); } catch (_) {}
+            p();
+            var retryConfig = Object.assign({}, r, {
+              _cdnRetries: cdnAttempt,
+              _freshConn: true,
+              resolvedIp: ""
+            });
+            setTimeout(function () {
+              if (t.finished || t.writableEnded || t.destroyed) return;
+              forward(e, t, retryConfig, n);
+            }, 220 * cdnAttempt);
+            return;
+          }
           var isOkStatus = stCode >= 200 && stCode < 300,
             a = (o.headers["content-type"] || "").toLowerCase(),
             i = "video/mp2t";
@@ -616,7 +700,9 @@ function forward(e, t, r, n) {
               "Access-Control-Allow-Origin": "*",
               "Cache-Control": l
                 ? "no-cache, no-store"
-                : "private, max-age=120",
+                : isOkStatus
+                  ? "private, max-age=120"
+                  : "no-store, no-cache, must-revalidate",
               Connection: "keep-alive",
             };
           if (
@@ -938,6 +1024,7 @@ function handler(e, t) {
         backupUrls: s.backupUrls,
         backupIndex: s.backupIndex,
         isLive: s.isLive,
+        tokenObj: s,
       },
       o[1]
     );
@@ -985,6 +1072,7 @@ function baseUrl() {
 module.exports = {
   start: start,
   add: add,
+  setTokenRefresh: setTokenRefresh,
   addSubtitle: addSubtitle,
   baseUrl: baseUrl,
   port: function () {
