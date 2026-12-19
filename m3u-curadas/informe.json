@@ -1,0 +1,48 @@
+{
+  "generatedAt": "2026-12-14T01:01:49.749Z",
+  "sources": [
+    {
+      "slug": "espanol",
+      "name": "Español (iptv-org)",
+      "url": "https://iptv-org.github.io/iptv/languages/spa.m3u",
+      "entries": 2483,
+      "alive": 1843,
+      "dead": 640
+    },
+    {
+      "slug": "colombia",
+      "name": "Colombia (iptv-org)",
+      "url": "https://iptv-org.github.io/iptv/countries/co.m3u",
+      "entries": 178,
+      "alive": 137,
+      "dead": 41
+    },
+    {
+      "slug": "series",
+      "name": "Series (iptv-org)",
+      "url": "https://iptv-org.github.io/iptv/categories/series.m3u",
+      "entries": 466,
+      "alive": 399,
+      "dead": 67
+    },
+    {
+      "slug": "documentales",
+      "name": "Documentales (iptv-org)",
+      "url": "https://iptv-org.github.io/iptv/categories/documentary.m3u",
+      "entries": 234,
+      "alive": 179,
+      "dead": 55
+    },
+    {
+      "slug": "animacion",
+      "name": "Animación (iptv-org)",
+      "url": "https://iptv-org.github.io/iptv/categories/animation.m3u",
+      "entries": 179,
+      "alive": 133,
+      "dead": 46
+    }
+  ],
+  "totalUnique": 3200,
+  "alive": 2420,
+  "dead": 780
+}

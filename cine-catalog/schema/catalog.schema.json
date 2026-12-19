@@ -1,0 +1,823 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://xuper.tv/schemas/catalog.schema.json",
+  "title": "Catálogo multimedia multi-fuente",
+  "description": "Esquema de las fichas unificadas y de los documentos exportados por colección.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/TitleRecord"
+    },
+    {
+      "$ref": "#/$defs/CatalogExport"
+    },
+    {
+      "$ref": "#/$defs/RunReport"
+    }
+  ],
+  "$defs": {
+    "VideoRef": {
+      "description": "Trailer, embed o stream detectado en la ficha.",
+      "properties": {
+        "url": {
+          "title": "Url",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "trailer",
+            "embed",
+            "stream"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "host": {
+          "default": "",
+          "title": "Host",
+          "type": "string"
+        },
+        "verified": {
+          "default": false,
+          "title": "Verified",
+          "type": "boolean"
+        },
+        "status": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Status"
+        },
+        "downloaded": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Downloaded"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        }
+      },
+      "required": [
+        "url",
+        "kind"
+      ],
+      "title": "VideoRef",
+      "type": "object"
+    },
+    "TitleRecord": {
+      "$defs": {
+        "Rating": {
+          "description": "Calificación normalizada a escala 0-10.",
+          "properties": {
+            "source": {
+              "default": "site",
+              "title": "Source",
+              "type": "string"
+            },
+            "value": {
+              "title": "Value",
+              "type": "number"
+            },
+            "scale": {
+              "default": 10.0,
+              "title": "Scale",
+              "type": "number"
+            },
+            "normalized": {
+              "maximum": 10,
+              "minimum": 0,
+              "title": "Normalized",
+              "type": "number"
+            }
+          },
+          "required": [
+            "value",
+            "normalized"
+          ],
+          "title": "Rating",
+          "type": "object"
+        },
+        "VideoRef": {
+          "description": "Trailer, embed o stream detectado en la ficha.",
+          "properties": {
+            "url": {
+              "title": "Url",
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "trailer",
+                "embed",
+                "stream"
+              ],
+              "title": "Kind",
+              "type": "string"
+            },
+            "host": {
+              "default": "",
+              "title": "Host",
+              "type": "string"
+            },
+            "verified": {
+              "default": false,
+              "title": "Verified",
+              "type": "boolean"
+            },
+            "status": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Status"
+            },
+            "downloaded": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Downloaded"
+            },
+            "note": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Note"
+            }
+          },
+          "required": [
+            "url",
+            "kind"
+          ],
+          "title": "VideoRef",
+          "type": "object"
+        }
+      },
+      "description": "Ficha unificada de película, serie o anime.",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "canonical_key": {
+          "title": "Canonical Key",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "original_title": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Original Title"
+        },
+        "title_es": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Title Es"
+        },
+        "type": {
+          "enum": [
+            "movie",
+            "series",
+            "anime"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "genres": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Genres",
+          "type": "array"
+        },
+        "year": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Year"
+        },
+        "synopsis": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Synopsis"
+        },
+        "ratings": {
+          "items": {
+            "$ref": "#/$defs/Rating"
+          },
+          "title": "Ratings",
+          "type": "array"
+        },
+        "poster_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Poster Url"
+        },
+        "poster_path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Poster Path"
+        },
+        "source_url": {
+          "title": "Source Url",
+          "type": "string"
+        },
+        "source_domain": {
+          "title": "Source Domain",
+          "type": "string"
+        },
+        "source_id": {
+          "title": "Source Id",
+          "type": "string"
+        },
+        "language": {
+          "default": "es",
+          "title": "Language",
+          "type": "string"
+        },
+        "seasons": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Seasons"
+        },
+        "episodes": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Episodes"
+        },
+        "videos": {
+          "items": {
+            "$ref": "#/$defs/VideoRef"
+          },
+          "title": "Videos",
+          "type": "array"
+        },
+        "scraped_at": {
+          "format": "date-time",
+          "title": "Scraped At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "canonical_key",
+        "title",
+        "type",
+        "source_url",
+        "source_domain",
+        "source_id"
+      ],
+      "title": "TitleRecord",
+      "type": "object"
+    },
+    "CatalogExport": {
+      "$defs": {
+        "Rating": {
+          "description": "Calificación normalizada a escala 0-10.",
+          "properties": {
+            "source": {
+              "default": "site",
+              "title": "Source",
+              "type": "string"
+            },
+            "value": {
+              "title": "Value",
+              "type": "number"
+            },
+            "scale": {
+              "default": 10.0,
+              "title": "Scale",
+              "type": "number"
+            },
+            "normalized": {
+              "maximum": 10,
+              "minimum": 0,
+              "title": "Normalized",
+              "type": "number"
+            }
+          },
+          "required": [
+            "value",
+            "normalized"
+          ],
+          "title": "Rating",
+          "type": "object"
+        },
+        "TitleRecord": {
+          "description": "Ficha unificada de película, serie o anime.",
+          "properties": {
+            "id": {
+              "title": "Id",
+              "type": "string"
+            },
+            "canonical_key": {
+              "title": "Canonical Key",
+              "type": "string"
+            },
+            "title": {
+              "title": "Title",
+              "type": "string"
+            },
+            "original_title": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Original Title"
+            },
+            "title_es": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Title Es"
+            },
+            "type": {
+              "enum": [
+                "movie",
+                "series",
+                "anime"
+              ],
+              "title": "Type",
+              "type": "string"
+            },
+            "genres": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Genres",
+              "type": "array"
+            },
+            "year": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Year"
+            },
+            "synopsis": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Synopsis"
+            },
+            "ratings": {
+              "items": {
+                "$ref": "#/$defs/Rating"
+              },
+              "title": "Ratings",
+              "type": "array"
+            },
+            "poster_url": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Poster Url"
+            },
+            "poster_path": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Poster Path"
+            },
+            "source_url": {
+              "title": "Source Url",
+              "type": "string"
+            },
+            "source_domain": {
+              "title": "Source Domain",
+              "type": "string"
+            },
+            "source_id": {
+              "title": "Source Id",
+              "type": "string"
+            },
+            "language": {
+              "default": "es",
+              "title": "Language",
+              "type": "string"
+            },
+            "seasons": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Seasons"
+            },
+            "episodes": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Episodes"
+            },
+            "videos": {
+              "items": {
+                "$ref": "#/$defs/VideoRef"
+              },
+              "title": "Videos",
+              "type": "array"
+            },
+            "scraped_at": {
+              "format": "date-time",
+              "title": "Scraped At",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "canonical_key",
+            "title",
+            "type",
+            "source_url",
+            "source_domain",
+            "source_id"
+          ],
+          "title": "TitleRecord",
+          "type": "object"
+        },
+        "VideoRef": {
+          "description": "Trailer, embed o stream detectado en la ficha.",
+          "properties": {
+            "url": {
+              "title": "Url",
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "trailer",
+                "embed",
+                "stream"
+              ],
+              "title": "Kind",
+              "type": "string"
+            },
+            "host": {
+              "default": "",
+              "title": "Host",
+              "type": "string"
+            },
+            "verified": {
+              "default": false,
+              "title": "Verified",
+              "type": "boolean"
+            },
+            "status": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Status"
+            },
+            "downloaded": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Downloaded"
+            },
+            "note": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Note"
+            }
+          },
+          "required": [
+            "url",
+            "kind"
+          ],
+          "title": "VideoRef",
+          "type": "object"
+        }
+      },
+      "description": "Documento exportado por colección.",
+      "properties": {
+        "generated_at": {
+          "format": "date-time",
+          "title": "Generated At",
+          "type": "string"
+        },
+        "collection": {
+          "title": "Collection",
+          "type": "string"
+        },
+        "count": {
+          "title": "Count",
+          "type": "integer"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/$defs/TitleRecord"
+          },
+          "title": "Items",
+          "type": "array"
+        }
+      },
+      "required": [
+        "collection",
+        "count",
+        "items"
+      ],
+      "title": "CatalogExport",
+      "type": "object"
+    },
+    "RunReport": {
+      "$defs": {
+        "SourceStats": {
+          "properties": {
+            "source_id": {
+              "title": "Source Id",
+              "type": "string"
+            },
+            "source_name": {
+              "title": "Source Name",
+              "type": "string"
+            },
+            "sections_ok": {
+              "default": 0,
+              "title": "Sections Ok",
+              "type": "integer"
+            },
+            "sections_failed": {
+              "default": 0,
+              "title": "Sections Failed",
+              "type": "integer"
+            },
+            "discovered": {
+              "default": 0,
+              "title": "Discovered",
+              "type": "integer"
+            },
+            "parsed": {
+              "default": 0,
+              "title": "Parsed",
+              "type": "integer"
+            },
+            "movies": {
+              "default": 0,
+              "title": "Movies",
+              "type": "integer"
+            },
+            "series": {
+              "default": 0,
+              "title": "Series",
+              "type": "integer"
+            },
+            "anime": {
+              "default": 0,
+              "title": "Anime",
+              "type": "integer"
+            },
+            "duplicates": {
+              "default": 0,
+              "title": "Duplicates",
+              "type": "integer"
+            },
+            "failed": {
+              "default": 0,
+              "title": "Failed",
+              "type": "integer"
+            },
+            "posters_downloaded": {
+              "default": 0,
+              "title": "Posters Downloaded",
+              "type": "integer"
+            },
+            "videos_found": {
+              "default": 0,
+              "title": "Videos Found",
+              "type": "integer"
+            },
+            "videos_verified": {
+              "default": 0,
+              "title": "Videos Verified",
+              "type": "integer"
+            },
+            "videos_failed": {
+              "default": 0,
+              "title": "Videos Failed",
+              "type": "integer"
+            },
+            "errors": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Errors",
+              "type": "array"
+            }
+          },
+          "required": [
+            "source_id",
+            "source_name"
+          ],
+          "title": "SourceStats",
+          "type": "object"
+        }
+      },
+      "description": "Reporte final de una ejecución del pipeline.",
+      "properties": {
+        "started_at": {
+          "format": "date-time",
+          "title": "Started At",
+          "type": "string"
+        },
+        "finished_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Finished At"
+        },
+        "duration_seconds": {
+          "default": 0,
+          "title": "Duration Seconds",
+          "type": "number"
+        },
+        "sources": {
+          "items": {
+            "$ref": "#/$defs/SourceStats"
+          },
+          "title": "Sources",
+          "type": "array"
+        },
+        "totals": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Totals",
+          "type": "object"
+        },
+        "output_dir": {
+          "default": "",
+          "title": "Output Dir",
+          "type": "string"
+        }
+      },
+      "required": [
+        "started_at"
+      ],
+      "title": "RunReport",
+      "type": "object"
+    }
+  }
+}

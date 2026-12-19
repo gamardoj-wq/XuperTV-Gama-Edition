@@ -1,0 +1,79 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://xuper.example/api/v1/app-config.schema.json",
+  "title": "AppConfig",
+  "description": "Configuración remota de tema estacional y capacidades de la app.",
+  "type": "object",
+  "required": ["schemaVersion", "theme", "features"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "type": "integer", "const": 1 },
+    "generatedAt": { "type": "string", "format": "date-time" },
+    "serverTime": { "type": "string", "format": "date-time" },
+    "features": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "seasonalRails": { "type": "boolean", "default": true },
+        "dynamicCatalog": { "type": "boolean", "default": true },
+        "lottie": { "type": "boolean", "default": true },
+        "particles": { "type": "boolean", "default": true }
+      }
+    },
+    "theme": {
+      "type": "object",
+      "required": ["themeId", "enabled", "activeFrom", "activeUntil", "colors", "assets", "animation"],
+      "additionalProperties": false,
+      "properties": {
+        "themeId": { "type": "string", "minLength": 1, "examples": ["navidad_2026", "halloween", "default"] },
+        "name": { "type": "string" },
+        "enabled": { "type": "boolean" },
+        "activeFrom": { "type": "string", "format": "date-time" },
+        "activeUntil": { "type": "string", "format": "date-time" },
+        "colors": {
+          "type": "object",
+          "description": "Se inyectan como variables CSS globales (kebab-case con prefijo --).",
+          "additionalProperties": false,
+          "required": ["primary", "accent", "surface", "text", "bgGradient"],
+          "properties": {
+            "primary": { "type": "string" },
+            "secondary": { "type": "string" },
+            "accent": { "type": "string" },
+            "surface": { "type": "string" },
+            "surfaceAlt": { "type": "string" },
+            "text": { "type": "string" },
+            "textMuted": { "type": "string" },
+            "cardBorder": { "type": "string" },
+            "bgGradient": { "type": "string" },
+            "heroGradient": { "type": "string" }
+          }
+        },
+        "assets": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "logoUrl": { "type": ["string", "null"] },
+            "splashBannerUrl": { "type": ["string", "null"] },
+            "backgroundUrl": { "type": ["string", "null"] },
+            "backgroundOpacity": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.2 },
+            "cardFrameUrl": { "type": ["string", "null"] },
+            "badgeIconUrl": { "type": ["string", "null"] }
+          }
+        },
+        "animation": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": { "enum": ["none", "particles", "lottie"] },
+            "particleKind": { "enum": ["snow", "confetti", "stars", "leaves"] },
+            "particleDensity": { "type": "integer", "minimum": 0, "maximum": 200 },
+            "lottieOverlayUrl": { "type": ["string", "null"] },
+            "lottieLoop": { "type": "boolean", "default": true },
+            "maxFps": { "type": "integer", "minimum": 15, "maximum": 120, "default": 60 },
+            "disableOnLowEnd": { "type": "boolean", "default": true }
+          }
+        }
+      }
+    }
+  }
+}

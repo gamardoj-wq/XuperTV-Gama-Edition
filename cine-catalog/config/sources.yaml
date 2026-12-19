@@ -1,0 +1,167 @@
+# =============================================================================
+# Configuración central de fuentes del catálogo
+# -----------------------------------------------------------------------------
+# Cada dominio espejo es una entrada de `sources`. Para activar/desactivar un
+# dominio basta cambiar `enabled`. Los selectores se heredan de `families`
+# (según `family`) y se pueden sobreescribir por fuente en `selectors`.
+# =============================================================================
+
+defaults:
+  timeout: 30                # segundos por petición
+  retries: 3                 # reintentos con backoff exponencial
+  backoff_base: 1.5
+  max_backoff: 20
+  min_interval: 0.6          # pausa mínima entre peticiones al mismo dominio
+  proxy: null                # ej: "http://usuario:clave@host:puerto"
+  render_mode: auto          # auto | always | never  (Playwright si está disponible)
+  max_items_per_section: 40  # tope por sección y ejecución
+  download_assets: true
+  verify_videos: true
+  user_agents:
+    - "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0 Safari/537.36"
+    - "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
+    - "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15"
+    - "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0 Safari/537.36"
+  headers:
+    Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
+    Accept-Language: "es-ES,es;q=0.9,en;q=0.6"
+
+# -----------------------------------------------------------------------------
+# Familias de plantillas HTML
+# -----------------------------------------------------------------------------
+families:
+  wordpress_tpost:            # Cinecalidad (cinecalidad2.mobi, .onl, .am, .fm)
+    item_url_patterns:
+      movie: "^/pelicula/[^/]+/?$"
+      series: "^/series?/(?:\\d+/)?[^/]+/?$"
+      anime: "^/pelicula/[^/]+/?$"   # el anime vive bajo peliculas-anime; la sección manda
+    selectors:
+      title: ["h1.Title", "h1"]
+      synopsis:
+        - ".Description p"
+        - "article .Description"
+        - "article p"
+        - "meta[property='og:description']"
+      rating: [".rating-content", "[class*='rating']", "[class*='imdb']"]
+      poster: ["meta[property='og:image']", "article img[data-src]", "article img[src]"]
+      genres: [".Genre a", "a[href*='/genero/']"]
+      genre_line: [".Genre", "[class*='Genre']"]
+      season_links: ["a[href*='temporada']", "a[href*='season']"]
+      episode_links: ["a[href*='episodio']", "a[href*='episode']"]
+      video: ["video", "video source", "iframe[src]", "[data-video]", "[data-url]", "[data-embed]"]
+  cuevana:                    # Cuevana (cuevanafilm.online y espejos)
+    item_url_patterns:
+      movie: "^/pelicula/[^/]+/?$"
+      series: "^/tv/\\d+/[^/]+/?$"
+      anime: "^/pelicula/[^/]+/?$"   # el anime vive bajo /anime/; la sección manda
+    selectors:
+      title: ["h1", ".title h1", "[itemprop='name']"]
+      synopsis:
+        - "[itemprop='description']"
+        - ".description"
+        - ".sinopsis"
+        - "article p"
+        - "meta[property='og:description']"
+      rating: ["[class*='rating']", "[class*='imdb']", "[itemprop='ratingValue']"]
+      poster: ["meta[property='og:image']", ".poster img", "article img[src]"]
+      genres: ["a[href*='/genero/']", ".genres a", "a[rel='tag']"]
+      genre_line: [".genres", ".generos"]
+      season_links: ["a[href*='temporada']", "a[href*='season']"]
+      episode_links: ["a[href*='episodio']", "a[href*='episode']", ".episodios a"]
+      video: ["video", "video source", "iframe[src]", "[data-video]", "[data-url]", "[data-embed]"]
+
+  cinecalidad_am:            # Cinecalidad .am (tema «dtsingle»)
+    item_url_patterns:
+      movie: "^/ver-pelicula/[^/]+/?$"
+      series: "^/ver-serie/[^/]+/?$"
+      anime: "^/ver-pelicula/[^/]+/?$"
+    selectors:
+      title: ["h1:not(.h1titlecc)", ".dtsingle h1"]
+      synopsis:
+        - ".dtsingle p"
+        - "meta[property='og:description']"
+      rating: [".dtsingle"]
+      poster:
+        - "meta[property='og:image']"
+        - "img[data-src*='image.tmdb.org/t/p/w342']"
+        - "img[data-src*='image.tmdb.org']"
+      genres: [".dtsingle a[href*='genero-de-la-pelicula']"]
+      genre_line: []
+      season_links: ["a[href*='temporada']"]
+      episode_links: ["a[href*='episodio']", ".episodios a"]
+      video: ["iframe[src]", "video", "video source", "[data-video]", "[data-url]"]
+
+# -----------------------------------------------------------------------------
+# Sección «Estrenos» paginada (release/2026)
+# -----------------------------------------------------------------------------
+estrenos:
+  source_id: cinecalidad_am
+  base_url: https://www.cinecalidad.am
+  release_path: /release/2026/
+  page_url_template: /release/2026/page/{page}/
+  max_pages: 42
+  selectors:
+    card: "article.item"
+    card_link: "a[href]"
+    title: [".in_title", "h3", "h2"]
+    year: ["p"]
+    synopsis: [".custom_synop"]
+    poster: ["div.poster img", "img"]
+    pagination: "a[href*='/release/2026/page/']"
+  options:
+    min_pause: 1.5
+    max_pause: 3.5
+
+# -----------------------------------------------------------------------------
+# Dominios objetivo (espejos)
+# -----------------------------------------------------------------------------
+sources:
+  - id: cinecalidad2_mobi
+    name: Cinecalidad 2
+    base_url: https://cinecalidad2.mobi
+    family: wordpress_tpost
+    enabled: true
+    sections:
+      movies: ["/nuevas/"]
+      series: ["/ultimas-series/"]
+      anime: ["/peliculas-anime/"]
+
+  - id: cinecalidad_onl
+    name: Cinecalidad ONL
+    base_url: https://cinecalidad.onl
+    family: wordpress_tpost
+    enabled: true
+    sections:
+      movies: ["/nuevas/"]
+      series: ["/ultimas-series/"]
+      anime: ["/peliculas-anime/"]
+
+  - id: cinecalidad_am
+    name: Cinecalidad AM
+    base_url: https://www.cinecalidad.am
+    family: cinecalidad_am
+    enabled: true
+    sections:
+      movies: ["/ver-pelicula/"]
+      series: ["/ver-serie/"]
+      anime: []
+
+  - id: cinecalidad_fm
+    name: Cinecalidad FM
+    base_url: https://cinecalidad.fm
+    family: wordpress_tpost
+    enabled: true
+    sections:
+      movies: ["/nuevas/"]
+      series: ["/ultimas-series/"]
+      anime: ["/peliculas-anime/"]
+
+  - id: cuevanafilm_online
+    name: Cuevana Film
+    base_url: https://cuevanafilm.online
+    family: cuevana
+    enabled: true
+    sections:
+      movies: ["/peliculas/"]
+      series: ["/series/"]
+      anime: ["/anime/"]

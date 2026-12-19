@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Xuper TV · Tema remoto y catálogo dinámico</title>
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+  <div id="theme-background" class="theme-background" aria-hidden="true"></div>
+  <canvas id="particles" class="particles" aria-hidden="true"></canvas>
+  <div id="lottie-overlay" class="lottie-overlay" aria-hidden="true"></div>
+
+  <header class="app-header">
+    <img id="app-logo" class="app-logo" src="" alt="Xuper TV">
+    <nav class="app-nav" aria-label="Secciones">
+      <span>Inicio</span><span>Películas</span><span>Series</span><span>Anime</span><span>Kids</span>
+    </nav>
+    <div id="theme-pill" class="theme-pill">Tema</div>
+  </header>
+
+  <section class="splash" id="splash" hidden>
+    <img id="splash-banner" class="splash-banner" src="" alt="">
+  </section>
+
+  <main class="app-main">
+    <div class="catalog-heading">
+      <h1>Catálogo</h1>
+      <p id="catalog-status" class="catalog-status">Cargando catálogo…</p>
+    </div>
+    <div id="catalog" class="catalog" aria-busy="true"></div>
+  </main>
+
+  <div id="playback-modal" class="playback-modal" hidden>
+    <div class="playback-card">
+      <div class="playback-head">
+        <h2 id="playback-title">Reproducción</h2>
+        <button id="playback-close" class="playback-close" type="button">✕</button>
+      </div>
+      <video id="playback-video" controls playsinline></video>
+      <div id="playback-info" class="playback-info"></div>
+    </div>
+  </div>
+
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+# Opcionales: renderizado JS e interceptación de red para videos/embeds dinámicos
+playwright>=1.42
+# Tras instalar:  python -m playwright install chromium
+
+# Opcional para tests
+pytest>=8.0

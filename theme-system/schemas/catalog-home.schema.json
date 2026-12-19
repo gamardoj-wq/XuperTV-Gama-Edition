@@ -1,0 +1,74 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://xuper.example/api/v1/catalog-home.schema.json",
+  "title": "CatalogHome",
+  "description": "Catálogo de portada servido por el backend. Solo metadatos: la reproducción se resuelve bajo demanda.",
+  "type": "object",
+  "required": ["schemaVersion", "revision", "categories", "playback"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "type": "integer", "const": 1 },
+    "revision": { "type": "string" },
+    "generatedAt": { "type": "string", "format": "date-time" },
+    "themeId": { "type": ["string", "null"] },
+    "categories": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/rail" }
+    },
+    "seasonalRails": {
+      "type": "array",
+      "description": "Filas especiales que el servidor inserta arriba según la fecha.",
+      "items": { "$ref": "#/definitions/seasonalRail" }
+    },
+    "playback": {
+      "type": "object",
+      "required": ["resolver", "endpoint"],
+      "properties": {
+        "resolver": { "enum": ["on_demand"] },
+        "endpoint": { "type": "string", "description": "Plantilla con {id}." }
+      }
+    }
+  },
+  "definitions": {
+    "rail": {
+      "type": "object",
+      "required": ["id", "title", "cardType", "order", "items"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "cardType": { "enum": ["hero", "poster_vertical", "backdrop_horizontal"] },
+        "order": { "type": "integer" },
+        "items": { "type": "array", "items": { "$ref": "#/definitions/item" } }
+      }
+    },
+    "seasonalRail": {
+      "allOf": [{ "$ref": "#/definitions/rail" }],
+      "properties": {
+        "priority": { "type": "integer", "minimum": 0, "description": "Menor = más arriba." },
+        "activeFrom": { "type": "string", "format": "date-time" },
+        "activeUntil": { "type": "string", "format": "date-time" },
+        "badge": { "type": ["string", "null"] }
+      }
+    },
+    "item": {
+      "type": "object",
+      "required": ["id", "title", "category", "type"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "description": "Identidad canónica: tipo:origen:id." },
+        "title": { "type": "string" },
+        "poster": { "type": "string" },
+        "backdrop": { "type": "string" },
+        "year": { "type": ["integer", "null"] },
+        "rating": { "type": ["number", "null"] },
+        "category": { "type": "string" },
+        "type": { "enum": ["movie", "series", "anime", "kids", "live"] },
+        "seasons": { "type": "integer", "minimum": 0, "default": 0 },
+        "episodes": { "type": "integer", "minimum": 0, "default": 0 },
+        "badge": { "type": ["string", "null"] },
+        "tags": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

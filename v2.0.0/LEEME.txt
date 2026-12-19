@@ -1,0 +1,56 @@
+XuPer Tv Gama Edition 2.0  (XuperTV 3.1.96 - port nativo para Windows, base 3.1.97)
+
+Adaptación nativa de XuperTV para Windows (Electron), sin celular ni emuladores.
+Incluye:
+- Catálogo principal Xuper + respaldo MovieZone + canales TvPlus
+- Catálogo IPTV (listas M3U/M3U8 como Android Latinos TV, con comprobación de señal)
+- Catálogo SoloLatino (películas, series, anime y novelas; modo público)
+- Reproductor nativo HLS.js + MPEG-TS + Modo Fluido con FFmpeg (incluido)
+- Control parental; con "Contenido +18" activo aparece el botón +18 en TV en vivo
+- Controles de PC (mouse, teclado, F11 pantalla completa, transmisión DLNA)
+- Puertos locales propios: API 127.0.0.1:8915 y Relay 127.0.0.1:8795
+
+QUÉ HAY EN ESTA CARPETA
+- INICIAR XUPERTV 3.1.96.bat   -> Lanzador recomendado (configura puertos y FFmpeg)
+- data\                       -> Programa completo (XuperTV 3.1.96.exe y recursos)
+- LEEME.txt / README.md        -> Esta guía
+
+CÓMO INSTALAR EN OTRA PC (Windows 10/11 de 64 bits)
+1. Copia esta carpeta completa a la PC destino (por ejemplo a C:\XuPerTV o al Escritorio).
+   No hace falta instalar nada más: no requiere Node.js, Chrome ni emuladores.
+2. Abre la carpeta y haz doble clic en "INICIAR XUPERTV 3.1.96.bat".
+   (También funciona data\XuperTV 3.1.96.exe, pero el .bat configura antes FFmpeg y los puertos.)
+3. Opcional: crea un acceso directo al .bat en el Escritorio.
+   Si creas el acceso directo al .exe, pon en "Iniciar en": ...\data
+4. La primera vez la app crea su perfil en %APPDATA%\Super TV (ajustes, tema, control parental).
+   No copies la carpeta %APPDATA%\Super TV de otra PC si quieres empezar limpio.
+
+REQUISITOS RECOMENDADOS
+- Windows 10/11 64 bits, DirectX 11 y soporte H.264
+- 4 GB de RAM (8 GB recomendado), 2 GB de disco libre (la carpeta ocupa ~505 MB)
+- Pantalla 1280x720 o superior; 10 Mbps de internet para HD
+- Puertos locales 8915 (API) y 8795 (Relay) libres; si otro programa los usa, ciérralo antes
+- Visual C++ Redistributable 2015-2022 x64 recomendado (si Windows pide una DLL al abrir)
+- La carpeta puede estar en cualquier ruta; evita rutas de red lentas o unidades extraíbles
+
+PRIMEROS PASOS
+- TV en vivo: elige una categoría del menú lateral. F11 o el botón de pantalla completa
+  del reproductor activan la pantalla completa.
+- Catálogo IPTV: TV en vivo -> Catálogo IPTV -> busca "Android Latinos" y pulsa la tarjeta.
+  La app descarga la lista y comprueba la señal (~1 minuto); los canales sin señal se ocultan
+  solo en el menú (no se borra nada). Las emisoras que solo emiten audio muestran el aviso
+  "Este canal solo emite audio (sin vídeo)".
+- Control parental: Ajustes -> Control parental -> activa "Contenido +18". Aparece el botón
+  +18 debajo de TV en vivo; al pulsarlo se muestra la lista de canales para adultos.
+  Al desactivar "Contenido +18" el botón +18 desaparece.
+- Ajustes -> Pantalla y compatibilidad: perfiles de gráfica (Automático, NVIDIA, AMD/Intel,
+  OpenGL, PC Básica). Si un canal o película va trabado, prueba "Modo Fluido".
+
+SOLUCIÓN DE PROBLEMAS
+- No abre o se cierra al instante: ejecuta desde el .bat; comprueba que no haya otro
+  XuperTV abierto y revisa que 8915/8795 estén libres (netstat -ano | findstr ":8915 :8795").
+- Un canal no carga: prueba otro espejo del mismo nombre (Android Latinos repite cada canal
+  en varios servidores) o vuelve a pulsar el canal.
+- Fuentes externas (SoloLatino, Android Latinos y otras listas públicas) pueden cambiar sin
+  aviso; algunas emisoras solo emiten audio y algunas señales pueden fallar temporalmente.
+- Antivirus/SmartScreen: el ejecutable no está firmado; permite la ejecución si lo solicita.
