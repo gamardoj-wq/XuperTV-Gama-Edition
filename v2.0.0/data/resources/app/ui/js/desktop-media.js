@@ -328,8 +328,11 @@
         abrEwmaDefaultEstimate: 6000000,
         startFragPrefetch: true,
         startLevel: -1,
-        liveSyncDurationCount: 4,
-        liveMaxLatencyDurationCount: 12,
+        /* La lista en vivo del proveedor solo trae ~6 segmentos (30 s):
+           3 segmentos de retraso (15 s) deja margen para que el mas viejo
+           no desaparezca antes de descargarlo. */
+        liveSyncDurationCount: 3,
+        liveMaxLatencyDurationCount: 8,
         maxBufferLength: 60,
         maxMaxBufferLength: 120,
         backBufferLength: 30,
@@ -360,7 +363,7 @@
             if (video.buffered && video.buffered.length) {
               for (var bi = 0; bi < video.buffered.length; bi++) {
                 var bs = video.buffered.start(bi);
-                if (bs > cur + 0.1 && bs - cur < 4.0) {
+                if (bs > cur + 0.1 && bs - cur < 10.0) {
                   video.currentTime = bs + 0.05;
                   play(video);
                   return;

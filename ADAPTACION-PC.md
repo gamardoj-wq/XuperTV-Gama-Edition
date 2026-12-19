@@ -828,6 +828,26 @@ Reaplicar los puntos 1 y 2 (el 3 y 4 son configuración de usuario) o conservar 
       **12 en paralelo con 5 s** para no descartar canales lentos (la lista
       curada de SuperXLatino respondía 39/40 con 6 s y solo ~89 % con 3,5 s).
 
+129. **Corregido el congelamiento del directo: secuencia HLS normalizada**
+    - Reporte: los canales en vivo se congelaban ("Cargando vídeo…") al cabo de
+      unos segundos, sobre todo en el Reproductor 1 (HLS).
+    - Causa: el manifiesto del proveedor cambia `#EXT-X-MEDIA-SEQUENCE` de forma
+      errática entre peticiones y entre nodos (p. ej. 22864 → 22858 → 22866)
+      aunque los segmentos sí avanzan y solo difunde ~6 (30 s). hls.js usa esa
+      secuencia para situar el borde en vivo y los huecos: al oscilar salta fuera
+      del búfer y el vídeo se queda parado.
+    - `service/proxy.js`: nuevo `normalizeHlsMediaSequence`; renumera cada
+      segmento una sola vez por token y manifiesto (identificado por `rd` o URL)
+      con una secuencia monotónica +1, podando el estado a 80 segmentos.
+    - `ui/js/desktop-media.js`: latencia de arranque a `liveSyncDurationCount: 3`
+      (15 s), `liveMaxLatencyDurationCount: 8` y umbral de salto de hueco en
+      `bufferStalledError` de 4 s a 10 s.
+    - Verificado en real: AMC HD en Reproductor 1 fluye 50 s sin huecos ni
+      saltos; La Granja VIP 1 HD 25 s estable; Reproductor 2 (FFmpeg) AMC HD 40 s
+      y zapping rápido A3S → ECDF → A&E HD → AMC BO HD → AMC HD → A&E HD estable
+      con un solo ffmpeg.
+    - Cache-buster: `desktop-media.js?v=2.0.23`.
+
 128. **Revertida la sintonización del directo que causó congelamientos**
     - Reporte del usuario: los canales en vivo se congelan desde hoy; ayer funcionaban bien.
     - Sospechosa: la entrada 112 (ajustes de latencia/búfer en HLS y mpegts en vivo, y

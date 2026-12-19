@@ -447,7 +447,56 @@ function hlsChildUrl(e, t, r) {
   }
   return baseUrl() + "/hls/" + e + "/" + base64Url(abs);
 }
+/* Algunos proveedores CDN devuelven el mismo manifiesto en vivo con
+   #EXT-X-MEDIA-SEQUENCE distinto en cada peticion (el numero retrocede o salta
+   entre nodos aunque los segmentos si avancen). hls.js calcula el borde en
+   vivo y los huecos con esa secuencia: al oscilar cree que faltan segmentos,
+   salta fuera del bufer y el canal se queda congelado. Renumeramos cada
+   segmento una sola vez por token y manifiesto, identificandolo por su URL
+   original (o su parametro rd), para que la secuencia avance de uno en uno. */
+function normalizeHlsMediaSequence(body, tokenId, manifestUrl) {
+  var tok = tokenId && tokens[tokenId];
+  if (!tok || !body) return body;
+  var lines = String(body).split(/\r?\n/), seqLine = -1, keys = [];
+  for (var i = 0; i < lines.length; i++) {
+    var s = lines[i].trim();
+    if (s.indexOf("#EXT-X-MEDIA-SEQUENCE:") === 0) {
+      if (seqLine < 0) seqLine = i;
+    } else if (s && s.charAt(0) !== "#") {
+      var m = /[?&]rd=(\d+)/.exec(s);
+      keys.push(m ? "rd:" + m[1] : s);
+    }
+  }
+  if (seqLine < 0 || !keys.length) return body;
+  tok._hlsSeq = tok._hlsSeq || {};
+  var st = tok._hlsSeq[manifestUrl || ""];
+  if (!st) st = tok._hlsSeq[manifestUrl || ""] = { map: Object.create(null), maxSeq: null, lastSrc: null };
+  var srcSeq = parseInt(String(lines[seqLine]).split(":")[1], 10);
+  if (!isFinite(srcSeq)) srcSeq = 0;
+  var anchor = -1, anchorSeq = 0;
+  for (var a = 0; a < keys.length; a++) {
+    if (st.map[keys[a]] !== undefined) { anchor = a; anchorSeq = st.map[keys[a]]; break; }
+  }
+  var firstSeq;
+  if (anchor >= 0) firstSeq = anchorSeq - anchor;
+  else if (st.maxSeq !== null) {
+    var delta = srcSeq - (st.lastSrc === null ? srcSeq - 1 : st.lastSrc);
+    if (!isFinite(delta) || delta < 1 || delta > 600) delta = 1;
+    firstSeq = st.maxSeq + delta;
+  } else firstSeq = srcSeq;
+  for (var k = 0; k < keys.length; k++) {
+    var n = firstSeq + k;
+    if (st.map[keys[k]] === undefined) st.map[keys[k]] = n;
+    if (st.maxSeq === null || n > st.maxSeq) st.maxSeq = n;
+  }
+  st.lastSrc = srcSeq;
+  var minSeq = st.maxSeq - 80;
+  for (var mk in st.map) if (st.map[mk] < minSeq) delete st.map[mk];
+  lines[seqLine] = "#EXT-X-MEDIA-SEQUENCE:" + firstSeq;
+  return lines.join("\n");
+}
 function rewriteHlsManifest(e, t, r, is247, isFirst) {
+  e = normalizeHlsMediaSequence(e, t, r);
   var n = String(e || "")
       .replace(/^\uFEFF/, "")
       .split(/\r?\n/),
