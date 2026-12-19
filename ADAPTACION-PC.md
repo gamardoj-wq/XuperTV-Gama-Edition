@@ -828,6 +828,33 @@ Reaplicar los puntos 1 y 2 (el 3 y 4 son configuración de usuario) o conservar 
       **12 en paralelo con 5 s** para no descartar canales lentos (la lista
       curada de SuperXLatino respondía 39/40 con 6 s y solo ~89 % con 3,5 s).
 
+131. **Directo 24/7 y salida MPEG-TS alineados con Hydra TV**
+    - Análisis de Hydra TV 4.34.4 (APK en WSA) y de su port webOS: reproductor
+      ijkplayer de baja latencia (búfer 2-4 s, `reconnect=1`, 20 s de timeout),
+      resolución `startPlayLive` → `getSlbInfo` con lista de CDN y respaldo,
+      cabeceras Content-Auth/Content-License, heartbeat de sesión y proxy que
+      renumera segmentos y recorta los canales 24/7 al borde en vivo.
+    - `service/proxy.js`: `rewriteHlsManifest` reescrito. Antes recortaba el
+      final (dejaba los segmentos más viejos) y solo en el primer manifiesto;
+      además solo se activaba si el nombre del stream contenía 24/7, que el
+      portal nunca devuelve (da el código del canal), así que estaba muerto y
+      habría roto el 24/7 si llegaba a activarse. Ahora:
+      - detecta manifiestos maestros y VOD (`EXT-X-ENDLIST`) y no los toca;
+      - en 24/7 quita 1-3 segmentos viejos según `TARGETDURATION` (mínimo 3),
+        ajusta MEDIA-SEQUENCE/DISCONTINUITY-SEQUENCE, conserva KEY/MAP y añade
+        `#EXT-X-START:TIME-OFFSET=-15`;
+      - renumera después del recorte, para que la secuencia presentada avance
+        siempre de forma monotónica entre refrescos.
+    - `service/index.js`: el 24/7 se detecta también por el nombre del catálogo.
+    - `service/live-ts.js`: salida `-mpegts_flags +resend_headers` y
+      `-max_muxing_queue_size 1024`, como el relay FFmpeg.
+    - Verificado en real: manifiesto 24/7 con 4 segmentos, `EXT-X-START` y
+      secuencia 290354 → 290356 → 290357 → 290358 (un 409 recuperado solo por
+      el refresco de token); AMC HD intacto (6 segmentos, sin START, +1 por
+      refresco); Reproductor 1: 24/7 Futurama 40 s sin saltos ni seeks
+      (latencia ~18 s), AMC HD y A&E HD 20 s limpios; Reproductor 2: Futurama
+      30 s, AMC HD 30 s y La Granja VIP 1 HD 25 s estables.
+
 130. **Directo estable en todos los canales: reintentos CDN, vigilancia de congelamiento y renovación de sesión**
     - Reporte del usuario: A&E HD también se congela; se generalizó la corrección a todo el directo.
     - Causa 1: el CDN del proveedor devuelve 502/503/504/429 transitorios en segmentos concretos y el proxy cacheaba esas respuestas de error (`max-age=120`), de modo que Chromium seguía pidiendo el segmento fallido.

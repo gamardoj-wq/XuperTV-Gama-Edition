@@ -501,32 +501,91 @@ function normalizeHlsMediaSequence(body, tokenId, manifestUrl) {
   return lines.join("\n");
 }
 function rewriteHlsManifest(e, t, r, is247, isFirst) {
-  e = normalizeHlsMediaSequence(e, t, r);
   var n = String(e || "")
       .replace(/^\uFEFF/, "")
       .split(/\r?\n/),
-    segIdxs = [];
+    segIdxs = [],
+    target = 0,
+    finite = !1,
+    isMaster = !1;
   for (var o = 0; o < n.length; o++) {
     var s = n[o].trim();
-    if (s) {
-      if ("#" !== s.charAt(0)) {
-        segIdxs.push(o);
-        n[o] = hlsChildUrl(t, r, s);
-      } else if (0 === s.indexOf("#EXT-X-STREAM-INF")) {
-        s = s.replace(/,?FRAME-RATE=(?:[2-9]\d\d|\d{4,})(?:\.\d+)?/gi, "");
-        s = s.replace(/avc1\.64003[34c]/gi, "avc1.64002a");
-        n[o] = s;
-      } else if (-1 !== s.indexOf("URI=")) {
-        n[o] = s.replace(/URI=("|')([^"']+)\1/g, function (e, n, o) {
-          return "URI=" + n + hlsChildUrl(t, r, o.trim()) + n;
+    if (!s) continue;
+    if ("#" !== s.charAt(0)) {
+      segIdxs.push(o);
+      continue;
+    }
+    if (0 === s.indexOf("#EXT-X-PLAYLIST-TYPE:VOD") || 0 === s.indexOf("#EXT-X-ENDLIST")) finite = !0;
+    if (0 === s.indexOf("#EXT-X-STREAM-INF") || 0 === s.indexOf("#EXT-X-MEDIA:")) isMaster = !0;
+    var mt = /^#EXT-X-TARGETDURATION:\s*([\d.]+)/.exec(s);
+    if (mt) target = parseFloat(mt[1]) || 0;
+  }
+  /* 24/7 como Hydra: la ventana del CDN es corta y el reproductor que arranca
+     en el primer segmento queda fuera del borde en vivo a los pocos segundos.
+     Se entregan solo los ultimos segmentos: se quitan 1-3 de los mas viejos
+     segun la duracion objetivo, sin bajar de 3, ajustando las secuencias y
+     conservando las etiquetas KEY/MAP, y se anade #EXT-X-START como refuerzo.
+     Nunca se aplica a VOD (ENDLIST) ni a manifiestos maestros. */
+  if (is247 && !finite && !isMaster && segIdxs.length >= 5) {
+    var drop = Math.ceil(10 / (target || 5));
+    if (drop < 1) drop = 1;
+    if (drop > 3) drop = 3;
+    if (drop > segIdxs.length - 3) drop = segIdxs.length - 3;
+    if (drop > 0) {
+      var cutAt = segIdxs[drop],
+        head = n.slice(0, segIdxs[0]),
+        discDropped = 0,
+        keyTag = "",
+        mapTag = "";
+      for (var q = segIdxs[0]; q < cutAt; q++) {
+        var sq = n[q] || "";
+        if (0 === sq.indexOf("#EXT-X-KEY:")) keyTag = sq;
+        if (0 === sq.indexOf("#EXT-X-MAP:")) mapTag = sq;
+        if (0 === sq.indexOf("#EXT-X-DISCONTINUITY")) discDropped++;
+      }
+      for (var qh = 0; qh < head.length; qh++) {
+        var sh = head[qh] || "";
+        if (0 === sh.indexOf("#EXT-X-MEDIA-SEQUENCE:"))
+          head[qh] = "#EXT-X-MEDIA-SEQUENCE:" + ((parseInt(sh.slice(22), 10) || 0) + drop);
+        if (0 === sh.indexOf("#EXT-X-DISCONTINUITY-SEQUENCE:"))
+          head[qh] = "#EXT-X-DISCONTINUITY-SEQUENCE:" + ((parseInt(sh.slice(30), 10) || 0) + discDropped);
+      }
+      if (keyTag) head.push(keyTag);
+      if (mapTag) head.push(mapTag);
+      n = head.concat(n.slice(cutAt));
+    }
+    var startAt = -1,
+      headerAt = 0;
+    for (var z = 0; z < n.length; z++) {
+      var sz = n[z].trim();
+      if (0 === sz.indexOf("#EXT-X-START:")) startAt = z;
+      if (0 === sz.indexOf("#EXT-X-VERSION:") || 0 === sz.indexOf("#EXT-X-TARGETDURATION:") || 0 === sz.indexOf("#EXT-X-MEDIA-SEQUENCE:") || 0 === sz.indexOf("#EXT-X-PLAYLIST-TYPE:")) headerAt = z;
+    }
+    if (startAt >= 0) {
+      n.splice(startAt, 1);
+      if (startAt < headerAt) headerAt--;
+    }
+    n.splice(headerAt + 1, 0, "#EXT-X-START:TIME-OFFSET=-15");
+  }
+  /* La renumeracion va despues del recorte: la secuencia presentada siempre
+     corresponde al primer segmento que queda, asi avanza de forma monotona
+     entre refrescos aunque cambie el numero de segmentos recortados. */
+  n = String(normalizeHlsMediaSequence(n.join("\n"), t, r) || "").split(/\r?\n/);
+  for (var o2 = 0; o2 < n.length; o2++) {
+    var s2 = n[o2].trim();
+    if (s2) {
+      if ("#" !== s2.charAt(0)) {
+        n[o2] = hlsChildUrl(t, r, s2);
+      } else if (0 === s2.indexOf("#EXT-X-STREAM-INF")) {
+        s2 = s2.replace(/,?FRAME-RATE=(?:[2-9]\d\d|\d{4,})(?:\.\d+)?/gi, "");
+        s2 = s2.replace(/avc1\.64003[34c]/gi, "avc1.64002a");
+        n[o2] = s2;
+      } else if (-1 !== s2.indexOf("URI=")) {
+        n[o2] = s2.replace(/URI=("|')([^"']+)\1/g, function (e, n2, o3) {
+          return "URI=" + n2 + hlsChildUrl(t, r, o3.trim()) + n2;
         });
       }
     }
-  }
-  if (is247 && isFirst && segIdxs.length >= 5) {
-    var keep = Math.max(2, segIdxs.length - 3);
-    var cutAt = segIdxs[keep - 1];
-    n = n.slice(0, cutAt + 1);
   }
   return n.join("\n");
 }

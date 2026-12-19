@@ -99,6 +99,12 @@ function ffmpegArgs(src, audioIndex) {
     "0",
     "-flush_packets",
     "1",
+    /* PAT/PMT periodicos y cola de muxing amplia: el reproductor MPEG-TS
+       puede resincronizar tras un corte o un zap sin reiniciar el canal. */
+    "-mpegts_flags",
+    "+resend_headers",
+    "-max_muxing_queue_size",
+    "1024",
     "-f",
     "mpegts",
     "pipe:1"

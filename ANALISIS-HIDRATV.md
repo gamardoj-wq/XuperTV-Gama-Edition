@@ -114,3 +114,45 @@ Siguientes pasos sugeridos (no aplicados aún):
 - Versionar también `getLiveData` y la lista de categorías en vivo.
 - Cachear los pósters en disco con cabeceras HTTP propias.
 - Precargar la EPG de la categoría visible.
+
+## 4. Reproductor en vivo (APK 4.34.4 y port webOS)
+
+Lo que hace Hydra al abrir un canal en directo, comprobado en el código:
+
+- **Reproductor nativo**: ijkplayer (FFmpeg + MediaCodec) con `live-streaming=1`,
+  `delay-optimization=1`, `framedrop=1`, `skip_loop_filter=48`,
+  `reconnect=1`/`reconnect_delay_max=5`, `timeout`/`get-av-frame-timeout` de
+  20 s, `flush_packets=1`, `render-wait-start=1`, `http_multiple=0` y un búfer
+  corto (`cache-buffer-duration` 2 s, `max-cache-buffer-duration` 4 s,
+  `min-frames` 30). Es un reproductor de baja latencia, no de gran búfer.
+- **Conexión**: `v4/startPlayLive` (canal, con reintento por columna y rotación
+  de semillas hasta 3 veces) devuelve `liveAddressList`; se elige una dirección
+  con `playCode` y `license`; `v15/getSlbInfo` (o `v14`) devuelve los CDN de
+  vivo; se arma `http://<cflHost>/live/<playCode>.m3u8` con cabeceras
+  `Content-Auth`, `Content-License`, `User-Agent: Ranger/4.9.4`, `App`,
+  `App-Version` y `X-Buffer: 0`. Los demás hosts del CDN quedan como respaldo.
+- **Sesión**: el portal entrega `heartBeatTime` (minutos) al entrar y la app
+  envía `heartbeat` periódicamente; la respuesta puede renovar `userToken` y el
+  tiempo disponible. No toca al stream, pero mantiene viva la sesión del portal.
+- **Proxy del port webOS**: normaliza `#EXT-X-MEDIA-SEQUENCE` por URL de
+  segmento; en canales 24/7 recorta 1-3 segmentos viejos según
+  `TARGETDURATION`, ajusta MEDIA-SEQUENCE y DISCONTINUITY-SEQUENCE, conserva
+  KEY/MAP y añade `#EXT-X-START:TIME-OFFSET=-15`; reintenta con SNI camuflado
+  (CacheFly), cambio de protocolo, renovación de DNS por DoH y CDN alternativa.
+- **App del port**: al zapear desmonta la señal anterior (`pause`,
+  `removeAttribute("src")`, `load()`) y descarta resoluciones viejas con un
+  contador; el vigilante de parón no hace seek en vivo (el demuxer nativo de
+  webOS se rompe), reintenta 2 veces y recarga.
+
+### Estado en XuPer TV
+
+Ya replicado antes o en las entradas 129-131: DoH con proveedores múltiples,
+rotación de IP, SNI camuflado, reintento de protocolo/DNS/CDN alternativo,
+normalización de secuencia (129), reintentos 5xx y refresco de token (130),
+recorte 24/7 + `EXT-X-START` y salida MPEG-TS con `resend_headers` (131),
+zapeo con descarte de respuestas viejas y watchdog de directo.
+
+No es portable a XuPer PC: el decodificador nativo de ijkplayer y su búfer de
+2-4 s (XuPer usa Chromium con hls.js/mpegts.js/FFmpeg), ni el heartbeat del
+portal, que requeriría una llamada `/api/portalCore/v5/heartbeat` con
+`agreement` e `ip` que hoy no se emite.
