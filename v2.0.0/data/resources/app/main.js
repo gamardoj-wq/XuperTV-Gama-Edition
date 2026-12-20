@@ -3,6 +3,7 @@ const { app, BrowserWindow, dialog, shell, ipcMain, screen, session } = require(
 const path = require("node:path");
 const fs = require("node:fs");
 const http = require("node:http");
+const crypto = require("node:crypto");
 
 const CACHE_DIR_NAMES = [
   "Cache",
@@ -94,6 +95,23 @@ else {
   const logPath = path.join(userDataDir, "desktop.log");
   const windowConfigPath = path.join(userDataDir, "window-settings.json");
   let windowSaveTimer = null;
+
+  /* Token local de la API del servicio: sin él, cualquier página web abierta
+     en un iframe sandbox (Origin: null) podría leer o accionar el servicio en
+     127.0.0.1:8915. Se genera una vez por instalación. */
+  function readApiToken() {
+    const tokenPath = path.join(userDataDir, "api-token");
+    try {
+      const saved = fs.readFileSync(tokenPath, "utf8").trim();
+      if (/^[a-f0-9]{32,}$/i.test(saved)) return saved;
+    } catch (_) {}
+    const token = crypto.randomBytes(24).toString("hex");
+    try { fs.writeFileSync(tokenPath, token, "utf8"); } catch (_) {}
+    return token;
+  }
+  const apiToken = readApiToken();
+  process.env.XUPER_API_TOKEN = apiToken;
+  ipcMain.on("xuper:api:token", (event) => { event.returnValue = apiToken; });
 
   function readWindowConfig() {
     try {
@@ -571,7 +589,53 @@ else {
         await shell.openExternal(target);
         log("shell: abierta URL externa");
         return { ok: true, url: target };
-      });      ipcMain.handle("xuper:system:open-settings", async (event, target) => {
+      });
+      /* Vista embebida (SoloLatino y similares): preload exponía estos canales
+         pero el proceso principal no los implementaba. */
+      let embedView = null;
+      function embedBounds(bounds) {
+        const b = bounds || {};
+        return {
+          x: Math.max(0, Math.round(Number(b.x) || 0)),
+          y: Math.max(0, Math.round(Number(b.y) || 0)),
+          width: Math.max(1, Math.round(Number(b.width) || 800)),
+          height: Math.max(1, Math.round(Number(b.height) || 450))
+        };
+      }
+      ipcMain.handle("xuper:embed:open", async (event, payload) => {
+        if (!mainWindow || event.sender !== mainWindow.webContents) throw new Error("No autorizado");
+        const target = String(payload && payload.url || "").trim();
+        if (!/^https?:\/\//i.test(target)) return { ok: false, error: "URL no válida" };
+        const { WebContentsView } = require("electron");
+        if (!embedView || embedView.webContents.isDestroyed()) {
+          embedView = new WebContentsView({ webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false } });
+          mainWindow.contentView.addChildView(embedView);
+          embedView.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
+          embedView.webContents.on("did-finish-load", () => log("embed: página cargada"));
+          embedView.webContents.on("did-fail-load", (_e, code, desc, url) => log("embed did-fail-load", code, desc, url));
+        }
+        embedView.setBounds(embedBounds(payload && payload.bounds));
+        if (typeof embedView.setBackgroundColor === "function") embedView.setBackgroundColor("#000000");
+        embedView.webContents.loadURL(target).catch((err) => log("embed loadURL", err));
+        log("embed: abierto " + target);
+        return { ok: true };
+      });
+      ipcMain.handle("xuper:embed:bounds", (event, payload) => {
+        if (!mainWindow || event.sender !== mainWindow.webContents) throw new Error("No autorizado");
+        if (embedView && !embedView.webContents.isDestroyed()) embedView.setBounds(embedBounds(payload && payload.bounds));
+        return { ok: true };
+      });
+      ipcMain.handle("xuper:embed:close", (event) => {
+        if (!mainWindow || event.sender !== mainWindow.webContents) throw new Error("No autorizado");
+        if (embedView) {
+          try { mainWindow.contentView.removeChildView(embedView); } catch (_) {}
+          try { embedView.webContents.close(); } catch (_) {}
+          embedView = null;
+          log("embed: cerrado");
+        }
+        return { ok: true };
+      });
+      ipcMain.handle("xuper:system:open-settings", async (event, target) => {
         if (!mainWindow || event.sender !== mainWindow.webContents) throw new Error("No autorizado");
         const panel = String(target || "").trim().toLowerCase();
         const allowed = {

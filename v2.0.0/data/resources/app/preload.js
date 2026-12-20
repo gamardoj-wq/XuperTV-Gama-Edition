@@ -1,8 +1,14 @@
 "use strict";
 const { contextBridge, ipcRenderer } = require("electron");
 
+/* Token de la API local (127.0.0.1:8915) generado por el proceso principal.
+   El parche de la interfaz lo añade a las peticiones a ese puerto. */
+let localApiToken = "";
+try { localApiToken = String(ipcRenderer.sendSync("xuper:api:token") || ""); } catch (_) {}
+
 contextBridge.exposeInMainWorld("xuperDesktopInfo", Object.freeze({
   platform: "windows",
+  localApiToken: localApiToken,
   appVersion: "3.1.96",
   baseXuperVersion: "3.1.96",
   discoverDlnaDevices: () => ipcRenderer.invoke("xuper:dlna:discover"),

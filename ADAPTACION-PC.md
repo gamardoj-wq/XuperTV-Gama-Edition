@@ -828,6 +828,23 @@ Reaplicar los puntos 1 y 2 (el 3 y 4 son configuración de usuario) o conservar 
       **12 en paralelo con 5 s** para no descartar canales lentos (la lista
       curada de SuperXLatino respondía 39/40 con 6 s y solo ~89 % con 3,5 s).
 
+137. **Token local para la API y vista embebida IPC (Fase 3 del plan)**
+    - `main.js`: genera un token por instalación en `<userData>/api-token`, lo
+      pasa al servicio (`XUPER_API_TOKEN`) y al renderer (canal
+      `xuper:api:token`); implementa `xuper:embed:open/bounds/close` con
+      `WebContentsView` (antes preload los exponía sin controlador).
+    - `preload.js`: expone `localApiToken`.
+    - `service/index.js`: la API HTTP exige `X-Xuper-Token` salvo `/ping` y las
+      listas `/m3u/`; se cierra el acceso desde `Origin: null` (iframe sandbox
+      de cualquier web).
+    - `ui/js/desktop-local-auth.js` (nuevo): parchea fetch y XHR para añadir el
+      token a las peticiones a 127.0.0.1:8915.
+    - Verificado en real: sin token `/catalogApi` devuelve 403 (también con
+      `Origin: null`), con token 200; `/ping` sigue abierto; en la app el
+      catálogo carga 174 tarjetas y XHR/fetch funcionan con el parche. La vista
+      embebida abre, cambia de límites y cierra ({ok:true}), y su página carga.
+    - Cache-buster: `desktop-local-auth.js?v=1.0.0`.
+
 136. **Arranque recuperable y VOD con reintento escalonado (Fases 1-2 del plan)**
     - El renderer se había cerrado 11 veces según el registro, sin recuperación.
     - `main.js`: si el renderer cae, se recarga la ventana una vez; si vuelve a
