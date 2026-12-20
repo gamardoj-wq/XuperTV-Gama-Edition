@@ -828,6 +828,28 @@ Reaplicar los puntos 1 y 2 (el 3 y 4 son configuración de usuario) o conservar 
       **12 en paralelo con 5 s** para no descartar canales lentos (la lista
       curada de SuperXLatino respondía 39/40 con 6 s y solo ~89 % con 3,5 s).
 
+141. **Gestor de canales IPTV: editar, curar, eliminar y restaurar**
+    - Petición del usuario: catálogo IPTV más estructurado y con diseño
+      profesional, pudiendo editar, curar y eliminar canales.
+    - `service/iptv-manager.js` (nuevo): guarda los cambios en
+      `<userData>/iptv-overrides.json` (edición de nombre, categoría, logo y
+      URL; ocultos y eliminados con instantánea para restaurar). Nunca modifica
+      la lista original ni el catálogo del portal; se aplica al servir canales.
+    - `service/index.js`: operaciones `iptvChannels` (lista paginada con
+      búsqueda y filtros Todos/Editados/Ocultos), `iptvUpdateChannel`,
+      `iptvHideChannel`, `iptvDeleteChannel` e `iptvRestoreChannel`;
+      `/liveChannels` aplica las ediciones y excluye ocultos/eliminados.
+    - `ui/js/desktop-iptv-manager.js` (nuevo): panel con tabla de canales,
+      buscador, pestañas, paginación, diálogo de edición y confirmación de
+      eliminar; botón "Gestionar canales IPTV" en Ajustes → Agregar API / M3U.
+    - `ui/css/desktop-patches.css`: estilos del gestor.
+    - Verificado en real: 1.036 canales listados; editar el primero cambia su
+      nombre y muestra EDITADO; ocultarlo lo quita de la lista y aparece en
+      "Ocultos y eliminados" con Restaurar; restaurarlo lo devuelve. El archivo
+      de overrides queda vacío tras las pruebas.
+    - Cache-busters: `desktop-iptv-manager.js?v=1.0.0` y
+      `desktop-patches.css?v=2.0.78-gama`.
+
 140. **Catálogo con caché por página y suite de humo (Fases 6-7)**
     - `service/index.js`: `/catalogPage` guarda cada respuesta 15 s (máx. 20
       páginas). La primera carga sigue igual (0,7-1,9 s según fuentes), pero

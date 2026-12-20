@@ -3483,3 +3483,193 @@ body.stv-video-fullscreen .stv-global-back { display: none !important; }
 body.stv-touch-device .settings-item,
 body.stv-touch-device .tab-item,
 body.stv-touch-device .dcat-card { touch-action: manipulation; }
+
+/* ===== Gestor de canales IPTV ===== */
+.iptvm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9600;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(3, 7, 18, 0.82);
+  backdrop-filter: blur(6px);
+}
+.iptvm-overlay.is-open { display: flex; }
+.iptvm-shell {
+  width: min(1180px, 94vw);
+  height: min(780px, 88vh);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 18px;
+  background: linear-gradient(180deg, #0b1020 0%, #080c16 100%);
+  box-shadow: 0 30px 80px rgba(0,0,0,0.6);
+  color: #e5e7eb;
+}
+.iptvm-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 16px 20px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+.iptvm-title { font: 800 24px "Segoe UI", Arial, sans-serif; }
+.iptvm-count { margin-top: 2px; color: #9ca3af; font-size: 13px; }
+.iptvm-tabs { display: flex; gap: 6px; }
+.iptvm-tab {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.16);
+  background: rgba(255,255,255,0.06);
+  color: #e5e7eb;
+  font: 700 13px "Segoe UI", Arial, sans-serif;
+  cursor: pointer;
+}
+.iptvm-tab.is-active { border-color: transparent; background: linear-gradient(135deg, #e11d48, #be123c); color: #fff; }
+.iptvm-search {
+  flex: 1;
+  min-width: 220px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.14);
+  background: rgba(255,255,255,0.05);
+  color: #e5e7eb;
+  font: 500 14px "Segoe UI", Arial, sans-serif;
+  outline: none;
+}
+.iptvm-search:focus { border-color: #38bdf8; }
+.iptvm-close {
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.16);
+  background: rgba(255,255,255,0.06);
+  color: #e5e7eb;
+  font-size: 18px;
+  cursor: pointer;
+}
+.iptvm-close:hover { background: rgba(225,29,72,0.35); }
+.iptvm-body { flex: 1; overflow-y: auto; padding: 10px 16px; }
+.iptvm-row {
+  display: grid;
+  grid-template-columns: 60px 1fr auto auto;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 10px;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  border-radius: 10px;
+}
+.iptvm-row:hover { background: rgba(255,255,255,0.04); }
+.iptvm-logo-wrap {
+  width: 56px; height: 56px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 10px;
+  background: #111827;
+  overflow: hidden;
+}
+.iptvm-logo { max-width: 52px; max-height: 52px; object-fit: contain; }
+.iptvm-name { font: 700 15px "Segoe UI", Arial, sans-serif; color: #f3f4f6; }
+.iptvm-sub { margin-top: 2px; color: #9ca3af; font-size: 12px; }
+.iptvm-badges { display: flex; gap: 6px; }
+.iptvm-badge { padding: 3px 8px; border-radius: 999px; font: 800 10px "Segoe UI", Arial, sans-serif; letter-spacing: 0.4px; }
+.iptvm-badge.is-edited { background: rgba(56,189,248,0.16); color: #7dd3fc; }
+.iptvm-badge.is-hidden { background: rgba(250,204,21,0.16); color: #facc15; }
+.iptvm-badge.is-deleted { background: rgba(239,68,68,0.18); color: #fca5a5; }
+.iptvm-actions { display: flex; gap: 6px; }
+.iptvm-act {
+  padding: 7px 12px;
+  border-radius: 9px;
+  border: 1px solid rgba(255,255,255,0.16);
+  background: rgba(255,255,255,0.06);
+  color: #e5e7eb;
+  font: 700 12px "Segoe UI", Arial, sans-serif;
+  cursor: pointer;
+}
+.iptvm-act:hover { background: rgba(255,255,255,0.14); }
+.iptvm-act.is-danger { border-color: rgba(239,68,68,0.5); color: #fca5a5; }
+.iptvm-act.is-danger:hover { background: rgba(239,68,68,0.25); }
+.iptvm-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 20px;
+  border-top: 1px solid rgba(255,255,255,0.08);
+}
+.iptvm-page-btn {
+  padding: 8px 14px;
+  border-radius: 9px;
+  border: 1px solid rgba(255,255,255,0.16);
+  background: rgba(255,255,255,0.06);
+  color: #e5e7eb;
+  font: 700 13px "Segoe UI", Arial, sans-serif;
+  cursor: pointer;
+}
+.iptvm-page-btn:disabled { opacity: 0.4; cursor: default; }
+.iptvm-page-info { color: #9ca3af; font-size: 13px; }
+.iptvm-loading { padding: 48px 20px; text-align: center; color: #9ca3af; font-size: 14px; }
+.iptvm-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 9700;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0,0,0,0.55);
+}
+.iptvm-dialog.is-open { display: flex; }
+.iptvm-dialog-box {
+  width: min(520px, 92vw);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px;
+  border: 1px solid rgba(255,255,255,0.14);
+  border-radius: 16px;
+  background: #0f172a;
+  color: #e5e7eb;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.6);
+}
+.iptvm-dialog-box.is-small { width: min(440px, 92vw); }
+.iptvm-dialog-title { font: 800 18px "Segoe UI", Arial, sans-serif; }
+.iptvm-dialog-text { color: #cbd5e1; font-size: 14px; line-height: 1.45; }
+.iptvm-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: #94a3b8;
+  font: 700 11px "Segoe UI", Arial, sans-serif;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.iptvm-field input {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.14);
+  background: #0b1220;
+  color: #e5e7eb;
+  font: 500 14px "Segoe UI", Arial, sans-serif;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.iptvm-field input:focus { outline: none; border-color: #38bdf8; }
+.iptvm-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+.iptvm-btn {
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.16);
+  background: rgba(255,255,255,0.06);
+  color: #e5e7eb;
+  font: 700 14px "Segoe UI", Arial, sans-serif;
+  cursor: pointer;
+}
+.iptvm-btn.is-primary { border-color: transparent; background: linear-gradient(135deg, #e11d48, #be123c); color: #fff; }
+.iptvm-btn.is-danger { border-color: #b91c1c; background: #7f1d1d; color: #fee2e2; }
+.iptvm-btn:hover { filter: brightness(1.12); }
+@media (max-width: 900px) {
+  .iptvm-row { grid-template-columns: 46px 1fr; }
+  .iptvm-badges, .iptvm-actions { grid-column: 2; }
+  .iptvm-logo-wrap { width: 44px; height: 44px; }
+}
