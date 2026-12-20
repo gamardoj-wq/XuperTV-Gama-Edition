@@ -17,19 +17,8 @@ var zlib = require("zlib");
 
 var DATA_DIR = process.env.XUPER_USERDATA_DIR || process.cwd();
 var CACHE_FILE = path.join(DATA_DIR, "vix-meta.json");
-var CATALOG_FILE = path.join(DATA_DIR, "vix-catalog.json");
 var CACHE_TTL = 24 * 60 * 60 * 1000;
 var PAGES = ["https://vix.com/es-es", "https://vix.com/es-es/ondemand"];
-/* Secciones públicas del catálogo de ViX pedidas por el usuario. Cada página
-   entrega su primera pantalla de títulos en __NEXT_DATA__ (ViX carga el resto
-   por su API privada), así que se combinan todas y se deduplican. */
-var SECTIONS = [
-  { key: "peliculas", label: "Películas", url: "https://vix.com/ondemand/peliculas" },
-  { key: "series", label: "Series", url: "https://vix.com/ondemand/series" },
-  { key: "novelas", label: "Novelas", url: "https://vix.com/ondemand/novelas" },
-  { key: "microdramas", label: "Micro-dramas", url: "https://vix.com/micro-dramas" },
-  { key: "podcasts", label: "Podcasts", url: "https://vix.com/ondemand/podcasts" }
-];
 var UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
 
 var cache = { at: 0, items: null };
@@ -98,10 +87,8 @@ function parsePage(html) {
     var entry = state[key];
     if (!entry || entry.__typename !== "VideoContent") return;
     var assets = entry.imageAssets || [];
-    var poster = assets.filter(function (a) { return /VERTICAL_POSTER/i.test(a.imageRole || ""); })[0] ||
-      assets.filter(function (a) { return /SQUARE_POSTER/i.test(a.imageRole || ""); })[0] || {};
-    var backdrop = assets.filter(function (a) { return /HORIZONTAL_POSTER/i.test(a.imageRole || ""); })[0] ||
-      assets.filter(function (a) { return /HORIZONTAL_HERO|VERTICAL_HERO|SNAPSHOT/i.test(a.imageRole || ""); })[0] || {};
+    var poster = assets.filter(function (a) { return /VERTICAL_POSTER/i.test(a.imageRole || ""); })[0] || {};
+    var backdrop = assets.filter(function (a) { return /HORIZONTAL_POSTER/i.test(a.imageRole || ""); })[0] || {};
     var title = String(entry.title || "").trim();
     if (!title) return;
     out.push({
@@ -111,7 +98,6 @@ function parsePage(html) {
       genres: genreNames(entry.genresV2, state),
       poster: imageUrl(poster.filePath, "?tr=w-414,ar-2-3,q-80"),
       backdrop: imageUrl(backdrop.filePath, "?tr=w-960,q-80"),
-      type: entry.videoTypeData && /Series/i.test(String(entry.videoTypeData.__typename || "")) ? "series" : "movie",
       vixId: String(entry.id || "")
     });
   });
@@ -161,64 +147,4 @@ function getMeta(force, cb) {
   });
 }
 
-var catalogCache = { at: 0, data: null };
-function readCatalogCache() {
-  try {
-    var saved = JSON.parse(fs.readFileSync(CATALOG_FILE, "utf8"));
-    if (saved && saved.at && saved.sections) return saved;
-  } catch (e) {}
-  return null;
-}
-function getCatalog(force, cb) {
-  if (typeof force === "function") { cb = force; force = false; }
-  if (!force && catalogCache.data && Date.now() - catalogCache.at < CACHE_TTL) {
-    return cb(null, Object.assign({ cached: true }, catalogCache.data));
-  }
-  if (!force) {
-    var saved = readCatalogCache();
-    if (saved && Date.now() - Date.parse(saved.at || 0) < CACHE_TTL) {
-      catalogCache = { at: Date.parse(saved.at), data: saved };
-      return cb(null, Object.assign({ cached: true }, saved));
-    }
-  }
-  var index = 0;
-  var sections = {};
-  (function next() {
-    if (index >= SECTIONS.length) {
-      var seen = {}, flat = [], counts = {};
-      SECTIONS.forEach(function (sec) {
-        var list = sections[sec.key] || [];
-        counts[sec.key] = list.length;
-        list.forEach(function (item) {
-          var key = item.vixId || String(item.title || "").toLowerCase();
-          if (!key || seen[key]) return;
-          seen[key] = true;
-          flat.push(item);
-        });
-      });
-      var data = { at: new Date().toISOString(), sections: sections, counts: counts, items: flat };
-      catalogCache = { at: Date.now(), data: data };
-      try { fs.writeFileSync(CATALOG_FILE, JSON.stringify(data), "utf8"); } catch (e) {}
-      return cb(null, Object.assign({ cached: false }, data));
-    }
-    var sec = SECTIONS[index++];
-    requestText(sec.url, function (err, html) {
-      var list = [];
-      if (!err && html) {
-        var localSeen = {};
-        list = parsePage(html).filter(function (item) {
-          var key = item.vixId || String(item.title || "").toLowerCase();
-          if (!key || localSeen[key]) return false;
-          localSeen[key] = true;
-          item.section = sec.key;
-          item.sectionLabel = sec.label;
-          return true;
-        });
-      }
-      sections[sec.key] = list;
-      next();
-    });
-  })();
-}
-
-module.exports = { getMeta: getMeta, getCatalog: getCatalog, parsePage: parsePage, SECTIONS: SECTIONS };
+module.exports = { getMeta: getMeta, parsePage: parsePage };

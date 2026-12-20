@@ -828,6 +828,17 @@ Reaplicar los puntos 1 y 2 (el 3 y 4 son configuración de usuario) o conservar 
       **12 en paralelo con 5 s** para no descartar canales lentos (la lista
       curada de SuperXLatino respondía 39/40 con 6 s y solo ~89 % con 3,5 s).
 
+134. **Catálogo de ViX retirado**
+    - Petición del usuario: quitar el catálogo de ViX.
+    - Se revirtieron los cambios de la entrada 133: `vixMeta.getCatalog`, la
+      operación `vixCatalog`, la suma de ViX en el Catálogo Completo, la
+      pestaña Podcasts, la etiqueta ViX y sus estilos.
+    - `service/vix-meta.js` vuelve a limitarse a metadatos de la portada y de
+      On Demand (`getMeta`) para enriquecer fichas, como antes.
+    - Cache-busters de vuelta a `desktop-controls.js?v=2.0.33` y
+      `desktop-patches.css?v=2.0.74-gama`.
+    - Se borró la caché `<userData>/vix-catalog.json`.
+
 133. **Catálogo de ViX por secciones (películas, series, novelas, micro-dramas, podcasts)**
     - Petición del usuario: obtener el catálogo de vix.com/es-es en esas cinco
       secciones.

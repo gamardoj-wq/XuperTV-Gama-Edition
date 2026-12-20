@@ -3330,7 +3330,6 @@ body.perf-low-end *::after {
 .dcat-source.is-tio { color: #fb7185; }
 .dcat-source.is-jk { color: #f97316; }
 .dcat-source.is-mz { color: #93c5fd; }
-.dcat-source.is-vx { color: #facc15; }
 
 /* Flechas de desplazamiento de las filas del catálogo */
 .rail-scroll-overlay {

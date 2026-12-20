@@ -1918,7 +1918,6 @@
             '<button type="button" class="dcat-tab" data-pt="animes">⛩ Anime</button>' +
             '<button type="button" class="dcat-tab" data-pt="kids">🧒 Kids</button>' +
             '<button type="button" class="dcat-tab" data-pt="novels">❤ Novelas</button>' +
-            '<button type="button" class="dcat-tab" data-pt="podcasts">🎙 Podcasts</button>' +
           '</div>' +
           '<div class="dcat-controls">' +
             '<select id="dcat-sort" class="dcat-select" aria-label="Ordenar">' +
@@ -2250,8 +2249,8 @@
         card.className = "dcat-card";
         var itemId = String(item.id || "");
         card.setAttribute("data-id", itemId);
-        var sourceTag = /^cv_/.test(itemId) || item.source === "cuevana" ? "Cuevana" : (/^pluto_/.test(itemId) || item.source === "pluto" ? "Pluto" : (/^sl_/.test(itemId) || item.source === "sololatino" ? "SoloLatino" : (/^pp_/.test(itemId) || item.source === "pelisplushd" ? "PelisPlusHD" : (/^ax_/.test(itemId) || item.source === "animax" ? "Animax" : (/^au_tio_/.test(itemId) || item.source === "tioanime" ? "TioAnime" : (/^au_jk_/.test(itemId) || item.source === "jkanime" ? "JKAnime" : (/^vx_/.test(itemId) || item.source === "vix" ? "ViX" : (/^mz_/.test(itemId) || item.source === "moviezone" ? "MovieZone" : ""))))))));
-        var sourceClass = sourceTag === "Cuevana" ? "is-cv" : sourceTag === "SoloLatino" ? "is-sl" : sourceTag === "PelisPlusHD" ? "is-pp" : sourceTag === "Animax" ? "is-ax" : sourceTag === "TioAnime" ? "is-tio" : sourceTag === "JKAnime" ? "is-jk" : sourceTag === "ViX" ? "is-vx" : sourceTag === "MovieZone" ? "is-mz" : "is-pl";
+        var sourceTag = /^cv_/.test(itemId) || item.source === "cuevana" ? "Cuevana" : (/^pluto_/.test(itemId) || item.source === "pluto" ? "Pluto" : (/^sl_/.test(itemId) || item.source === "sololatino" ? "SoloLatino" : (/^pp_/.test(itemId) || item.source === "pelisplushd" ? "PelisPlusHD" : (/^ax_/.test(itemId) || item.source === "animax" ? "Animax" : (/^au_tio_/.test(itemId) || item.source === "tioanime" ? "TioAnime" : (/^au_jk_/.test(itemId) || item.source === "jkanime" ? "JKAnime" : (/^mz_/.test(itemId) || item.source === "moviezone" ? "MovieZone" : "")))))));
+        var sourceClass = sourceTag === "Cuevana" ? "is-cv" : sourceTag === "SoloLatino" ? "is-sl" : sourceTag === "PelisPlusHD" ? "is-pp" : sourceTag === "Animax" ? "is-ax" : sourceTag === "TioAnime" ? "is-tio" : sourceTag === "JKAnime" ? "is-jk" : sourceTag === "MovieZone" ? "is-mz" : "is-pl";
         var posterSrc = item.poster || item.landscape || "assets/original/common/bg_placehoder_vertical.png";
         var prio = (!append && idx < 12) ? ' fetchpriority="high" loading="eager"' : ' loading="lazy"';
         card.innerHTML =
@@ -2312,8 +2311,7 @@
             (Number(res.pelisplusCount) ? " · " + res.pelisplusCount + " de PelisPlusHD" : "") +
             (Number(res.animaxCount) ? " · " + res.animaxCount + " de Animax" : "") +
             (Number(res.tioanimeCount) ? " · " + res.tioanimeCount + " de TioAnime" : "") +
-            (Number(res.jkanimeCount) ? " · " + res.jkanimeCount + " de JKAnime" : "") +
-            (Number(res.vixCount) ? " · " + res.vixCount + " de ViX" : "");
+            (Number(res.jkanimeCount) ? " · " + res.jkanimeCount + " de JKAnime" : "");
           pageInfoEl.textContent = "Página " + state.page + " de " + state.lastPage;
           prevBtn.disabled = state.page <= 1;
           nextBtn.disabled = state.page >= state.lastPage;
