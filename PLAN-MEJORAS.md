@@ -159,3 +159,16 @@ Objetivo: que un título que funciona en P1 no se quede en negro en P2.
 2. Fase 3 (seguridad/acceso) y Fase 4 (orden del proyecto).
 3. Fase 5 (diseño), Fase 6 (rendimiento) y Fase 7 (calidad).
 
+## 6. Estado de avance (2026-12-20)
+
+- **Fase 1**: hecha (entrada 136): recuperación del renderer, logs con fecha, perfil de vídeo `auto`.
+- **Fase 2**: parcial (entrada 136): reintento escalonado P2 → P1 → P2. Los 403 del CDN de
+  Vimeo quedan cubiertos por el fallback; la deriva A/V sigue pendiente de datos.
+- **Fase 3**: parcial: token local de la API y vista embebida IPC hechos (entrada 137);
+  actualizador corregido, lanzador y versiones ordenados (entrada 138). Pendientes:
+  firma de código y control parental aplicado en el servicio.
+- **Fase 4**: hecha en su mayor parte: lanzador raíz redirigido, README/LEEME al día y
+  `tools/check.js` (entrada 138).
+- **Fases 5-7**: pendientes.
+
+

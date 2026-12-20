@@ -828,6 +828,21 @@ Reaplicar los puntos 1 y 2 (el 3 y 4 son configuración de usuario) o conservar 
       **12 en paralelo con 5 s** para no descartar canales lentos (la lista
       curada de SuperXLatino respondía 39/40 con 6 s y solo ~89 % con 3,5 s).
 
+138. **Actualizador, lanzador raíz y comprobador del proyecto (Fases 3-4)**
+    - `service/index.js`: en PC `checkUpdate` ya no consulta GitHub ni nombra el
+      repositorio ajeno; responde que se actualiza por Releases del proyecto.
+      `applyUpdate` en PC rechaza la instalación OTA de webOS con un mensaje claro.
+    - `service/updater.js`: la URL del manifiesto apunta ahora a
+      `gamardoj-wq/XuperTV-Gama-Edition`.
+    - `INICIAR XUPERTV 3.1.96.bat` (raíz): redirige a `v2.0.0\INICIAR...` en lugar
+      de abrir la copia antigua de `data\`, que se conserva como respaldo.
+    - `README.md` y `LEEME.txt`: actualizados a v2.0.0 y al lanzador correcto.
+    - `preload.js`: la versión expuesta pasa a 3.1.97 (antes 3.1.96).
+    - `tools/check.js` (nuevo): comprueba sintaxis de los 65 JS, textos corruptos
+      (U+FFFD/mojibake), referencias locales de HTML/CSS y que el lanzador apunte
+      a v2.0.0. Resultado actual: OK.
+    - `PLAN-MEJORAS.md`: estado de avance de las fases.
+
 137. **Token local para la API y vista embebida IPC (Fase 3 del plan)**
     - `main.js`: genera un token por instalación en `<userData>/api-token`, lo
       pasa al servicio (`XUPER_API_TOKEN`) y al renderer (canal

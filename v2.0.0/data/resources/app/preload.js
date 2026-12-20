@@ -9,8 +9,8 @@ try { localApiToken = String(ipcRenderer.sendSync("xuper:api:token") || ""); } c
 contextBridge.exposeInMainWorld("xuperDesktopInfo", Object.freeze({
   platform: "windows",
   localApiToken: localApiToken,
-  appVersion: "3.1.96",
-  baseXuperVersion: "3.1.96",
+  appVersion: "3.1.97",
+  baseXuperVersion: "3.1.97",
   discoverDlnaDevices: () => ipcRenderer.invoke("xuper:dlna:discover"),
   castToDlnaDevice: payload => ipcRenderer.invoke("xuper:dlna:cast", payload),
   stopDlnaCasting: () => ipcRenderer.invoke("xuper:dlna:stop"),
