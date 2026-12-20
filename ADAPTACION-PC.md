@@ -828,6 +828,20 @@ Reaplicar los puntos 1 y 2 (el 3 y 4 son configuración de usuario) o conservar 
       **12 en paralelo con 5 s** para no descartar canales lentos (la lista
       curada de SuperXLatino respondía 39/40 con 6 s y solo ~89 % con 3,5 s).
 
+140. **Catálogo con caché por página y suite de humo (Fases 6-7)**
+    - `service/index.js`: `/catalogPage` guarda cada respuesta 15 s (máx. 20
+      páginas). La primera carga sigue igual (0,7-1,9 s según fuentes), pero
+      repetir pestaña o reabrir el catálogo pasa de 650-790 ms a 3-5 ms.
+    - `tools/smoke.js` (nuevo): 14 pruebas contra la app abierta: ping, token
+      de seguridad (403 sin token), estadísticas, manifiesto, géneros, las 5
+      pestañas del catálogo, canales en vivo, TioAnime, JKAnime y actualizador.
+    - `PLAN-MEJORAS.md`: estado de las fases 6-7.
+    - Verificado: `node tools/smoke.js` → 14/14 correctas; medición repetida del
+      catálogo: 1.927 ms → 5 ms (Películas), 1.172 ms → 3 ms (Anime), 1.323 ms →
+      4 ms (Novelas).
+    - Nota: el objetivo de <400 ms se cumple al repetir (3-5 ms); la primera
+      carga depende de las fuentes externas.
+
 139. **Catálogo Completo: filtro por fuente, contador compacto y esqueleto (Fase 5)**
     - `ui/js/desktop-controls.js`: nuevo selector "Todas las fuentes" que filtra
       las tarjetas ya cargadas por MovieZone, Pluto, Cuevana, SoloLatino,

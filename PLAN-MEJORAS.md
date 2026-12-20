@@ -171,6 +171,10 @@ Objetivo: que un título que funciona en P1 no se quede en negro en P2.
   `tools/check.js` (entrada 138).
 - **Fase 5**: hecha (entrada 139): filtro por fuente, contador compacto, esqueleto de
   portadas, foco visible y textos de PC.
-- **Fases 6-7**: pendientes.
+- **Fase 6**: hecha (entrada 140): caché de 15 s por página en `/catalogPage`
+  (máx. 20 páginas); repeticiones de 3-5 ms.
+- **Fase 7**: hecha la suite (`tools/smoke.js`, 14/14). Pendiente la entrega:
+  firma del ejecutable (requiere certificado) y release en GitHub.
+- Pendiente: control parental aplicado en el servicio.
 
 
