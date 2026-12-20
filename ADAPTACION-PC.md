@@ -828,6 +828,31 @@ Reaplicar los puntos 1 y 2 (el 3 y 4 son configuración de usuario) o conservar 
       **12 en paralelo con 5 s** para no descartar canales lentos (la lista
       curada de SuperXLatino respondía 39/40 con 6 s y solo ~89 % con 3,5 s).
 
+132. **Catálogo completo con la fuente en cada portada y anime de TioAnime/JKAnime**
+    - Petición del usuario: identificar en cada portada de qué catálogo viene
+      (Cuevana, SoloLatino, PelisPlusHD, Animax) e incluir el catálogo anime de
+      jkanime.net y tioanime.com, con reproducción.
+    - `ui/js/desktop-controls.js`: la etiqueta de fuente de cada tarjeta cubre
+      ahora todos los orígenes (MovieZone, Pluto, Cuevana, SoloLatino,
+      PelisPlusHD, Animax, TioAnime y JKAnime) y el contador de la cabecera
+      suma los títulos de TioAnime y JKAnime.
+    - `ui/css/desktop-patches.css`: colores propios para las etiquetas nuevas.
+    - `service/anime-sources.js`: nuevas `jkCatalog` (directorio JSON de
+      JKAnime y búsqueda), `jkEpisodes` (episodios por el enlace del último
+      capítulo) y `jkResolve` (extrae el m3u8/mp4 del reproductor jkplayer).
+      TioAnime acepta búsqueda (`?q=`) y sus ítems se marcan como serie.
+    - `service/index.js`: `/catalogPage` de anime suma TioAnime y JKAnime (con
+      límite de 12 s por fuente), `/catalogEpisodes` devuelve sus episodios y
+      `/resolve` reproduce `au_tio_ep_*`/`au_jk_ep_*` a través del proxy.
+    - Verificado en real: Catálogo Completo → Anime muestra 181 portadas
+      etiquetadas (MovieZone 30, Cuevana 30, SoloLatino 23, Animax 24,
+      JKAnime 30, TioAnime 20, PelisPlusHD 24); la ficha de JKAnime abre sus
+      episodios y el E1 reproduce HLS por el proxy (t 1,76 s a los 4 s); la de
+      TioAnime muestra sus 8 episodios y el E8 reproduce el MP4 (t 2,13 s a
+      los 6 s). Búsqueda "naruto": 12 resultados de TioAnime y 23 de JKAnime.
+    - Cache-busters: `desktop-controls.js?v=2.0.33` y
+      `desktop-patches.css?v=2.0.74-gama`.
+
 131. **Directo 24/7 y salida MPEG-TS alineados con Hydra TV**
     - Análisis de Hydra TV 4.34.4 (APK en WSA) y de su port webOS: reproductor
       ijkplayer de baja latencia (búfer 2-4 s, `reconnect=1`, 20 s de timeout),

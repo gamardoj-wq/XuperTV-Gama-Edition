@@ -65,9 +65,13 @@ function absolute(base, value) {
   try { return new URL(value, base).href; } catch (e) { return ""; }
 }
 
-function tioCatalog(page, cb) {
+function tioCatalog(page, cb, query) {
   page = Math.max(1, Number(page) || 1);
-  requestText("https://tioanime.com/directorio" + (page > 1 ? "?page=" + page : ""), null, function (err, html) {
+  var q = String(query || "").trim();
+  var params = [];
+  if (q) params.push("q=" + encodeURIComponent(q));
+  if (page > 1) params.push("page=" + page);
+  requestText("https://tioanime.com/directorio" + (params.length ? "?" + params.join("&") : ""), null, function (err, html) {
     if (err) return cb(err);
     var items = [];
     var re = /<article class="anime">\s*<a href="([^"]+)">[\s\S]*?<img src="([^"]+)"[\s\S]*?<h3 class="title">([\s\S]*?)<\/h3>/g;
@@ -81,7 +85,10 @@ function tioCatalog(page, cb) {
         title: title,
         poster: absolute("https://tioanime.com", m[2]),
         url: link,
-        source: "tioanime"
+        source: "tioanime",
+        kind: "serie",
+        year: "-",
+        score: "-"
       });
     }
     cb(null, { page: page, items: items });
@@ -207,11 +214,141 @@ function doramaResolve(targetUrl, cb) {
   });
 }
 
+function jkSearchItems(html) {
+  var titles = {};
+  var titleRe = /<h5>\s*<a[^>]+href="https:\/\/jkanime\.net\/([a-z0-9-]+)\/"[^>]*>([\s\S]*?)<\/a>\s*<\/h5>/g;
+  var tm;
+  while ((tm = titleRe.exec(html)) !== null) titles[tm[1]] = decodeEntities(tm[2]);
+  var items = [], seen = {};
+  var re = /<a[^>]+href="https:\/\/jkanime\.net\/([a-z0-9-]+)\/"[^>]*>\s*<div[^>]*data-setbg="([^"]+)"/g;
+  var m;
+  while ((m = re.exec(html)) !== null) {
+    var slug = m[1];
+    if (seen[slug]) continue;
+    seen[slug] = true;
+    items.push({
+      id: "au_jk_" + slug,
+      title: titles[slug] || slug,
+      poster: m[2].replace(/&quot;/g, ""),
+      url: "https://jkanime.net/" + slug + "/",
+      source: "jkanime",
+      kind: "serie",
+      year: "-",
+      score: "-"
+    });
+  }
+  return items;
+}
+
+function jkCatalog(page, cb, query) {
+  page = Math.max(1, Number(page) || 1);
+  var q = String(query || "").trim();
+  if (q) {
+    requestText("https://jkanime.net/buscar?q=" + encodeURIComponent(q), null, function (err, html) {
+      if (err) return cb(err);
+      cb(null, { page: 1, items: jkSearchItems(html), lastPage: 1 });
+    });
+    return;
+  }
+  requestText("https://jkanime.net/directorio?p=" + page, null, function (err, html) {
+    if (err) return cb(err);
+    /* El directorio incrusta el paginador completo como JSON:
+       var animes = {"current_page":1,"data":[{id,title,image,slug,...}],...}; */
+    var match = /var animes\s*=\s*(\{.*\});/.exec(html);
+    if (!match) return cb(new Error("JKAnime no expuso el directorio"));
+    var data;
+    try {
+      data = JSON.parse(match[1]);
+    } catch (e) {
+      return cb(new Error("No se pudo leer el directorio de JKAnime"));
+    }
+    var items = (data.data || []).map(function (anime) {
+      var slug = String(anime.slug || "");
+      return {
+        id: "au_jk_" + slug,
+        title: anime.title || slug,
+        poster: anime.image || "",
+        url: anime.url || ("https://jkanime.net/" + slug + "/"),
+        source: "jkanime",
+        kind: "serie",
+        synopsis: anime.synopsis || "",
+        year: "-",
+        score: "-"
+      };
+    }).filter(function (item) { return item.id !== "au_jk_"; });
+    cb(null, { page: page, items: items, lastPage: Number(data.last_page || 1) });
+  });
+}
+
+function jkEpisodes(slug, cb) {
+  slug = String(slug || "").replace(/^\/+|\/+$/g, "");
+  if (!/^[a-z0-9-]+$/i.test(slug)) return cb(new Error("Serie de JKAnime no v�lida"));
+  requestText("https://jkanime.net/" + slug + "/", null, function (err, html) {
+    if (err) return cb(err);
+    var title = decodeEntities((/property="og:title"\s+content="([^"]+)"/.exec(html) || [])[1] || slug).replace(/\s*-\s*anime\b[\s\S]*$/i, "").trim() || slug;
+    /* "�ltimo episodio" enlaza al m�ximo: /serie/12/ */
+    var last = /href="https:\/\/jkanime\.net\/[^"]+?\/(\d+)\/?"\s+id="uep"/.exec(html) ||
+      /id="uep"[\s\S]{0,300}?href="https:\/\/jkanime\.net\/[^"]+?\/(\d+)\/?"/.exec(html);
+    var max = last ? Number(last[1]) : 0;
+    if (!max) {
+      /* Sin enlace de "�ltimo episodio": puede ser una pel�cula con un solo v�deo. */
+      var single = /video\[0\]/.test(html);
+      if (!single) return cb(new Error("JKAnime no expuso episodios de " + slug));
+      max = 1;
+    }
+    var episodes = [];
+    for (var n = 1; n <= max; n++) {
+      episodes.push({ number: n, title: title + " - Episodio " + n, id: "au_jk_ep_" + slug + "_" + n });
+    }
+    cb(null, { title: title, slug: slug, seasons: [1], episodes: episodes });
+  });
+}
+
+function jkResolve(slug, number, cb) {
+  slug = String(slug || "").replace(/^\/+|\/+$/g, "");
+  number = Math.max(1, Number(number) || 1);
+  var episodeUrl = "https://jkanime.net/" + slug + "/" + number + "/";
+  requestText(episodeUrl, null, function (err, html) {
+    if (err) return cb(err);
+    /* Cada reproductor es un iframe jkplayer/<host>?u=...; se prueban en orden. */
+    var players = [];
+    var re = /video\[\d+\]\s*=\s*'([^']+)'/g;
+    var match;
+    while ((match = re.exec(html)) !== null) {
+      var src = (/src="([^"]+)"/.exec(match[1]) || [])[1];
+      if (src) players.push(src.replace(/&amp;/g, "&"));
+    }
+    if (!players.length) return cb(new Error("El episodio no tiene reproductores"));
+    var index = 0;
+    (function next(lastError) {
+      if (index >= players.length) return cb(lastError || new Error("Sin servidores reproducibles"));
+      var playerUrl = players[index++];
+      requestText(playerUrl, { Referer: episodeUrl }, function (playerError, page) {
+        if (playerError) return next(playerError);
+        var flat = String(page || "").replace(/\\\//g, "/");
+        var video = /(https?:\/\/[^"'\s<>]+?\.(?:m3u8|mp4)[^"'\s<>]*)/i.exec(flat);
+        if (!video) return next(new Error("El servidor no expuso el video"));
+        var streamUrl = video[1];
+        cb(null, {
+          url: streamUrl,
+          mime: /\.m3u8(?:$|[?#])/i.test(streamUrl) ? "application/x-mpegurl" : "video/mp4",
+          headers: { Referer: playerUrl },
+          server: "JKAnime",
+          sourceUrl: episodeUrl
+        });
+      });
+    })();
+  });
+}
+
 module.exports = {
   tioCatalog: tioCatalog,
   tioEpisodes: tioEpisodes,
   tioServers: tioServers,
   tioResolve: tioResolve,
+  jkCatalog: jkCatalog,
+  jkEpisodes: jkEpisodes,
+  jkResolve: jkResolve,
   doramaResolve: doramaResolve,
   resolveHost: resolveHost
 };
