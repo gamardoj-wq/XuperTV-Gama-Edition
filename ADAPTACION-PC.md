@@ -828,6 +828,30 @@ Reaplicar los puntos 1 y 2 (el 3 y 4 son configuración de usuario) o conservar 
       **12 en paralelo con 5 s** para no descartar canales lentos (la lista
       curada de SuperXLatino respondía 39/40 con 6 s y solo ~89 % con 3,5 s).
 
+133. **Catálogo de ViX por secciones (películas, series, novelas, micro-dramas, podcasts)**
+    - Petición del usuario: obtener el catálogo de vix.com/es-es en esas cinco
+      secciones.
+    - `service/vix-meta.js`: nuevas `SECTIONS` y `getCatalog`; lee cada sección
+      pública de ViX (`__NEXT_DATA__`), marca cada título con su sección y tipo
+      (película/serie), deduplica por id de ViX, cachea en
+      `<userData>/vix-catalog.json` durante 24 h y usa póster cuadrado/hero
+      cuando falta el vertical. `getMeta` sigue igual para enriquecer fichas.
+    - `service/index.js`: nueva operación `vixCatalog` (con `force`); el
+      Catálogo Completo suma ViX en Películas, Series, Novelas y Podcasts
+      (micro-dramas dentro de Novelas) solo en la primera página, con límite de
+      12 s y sin duplicar títulos ya presentes; se calienta 8 s tras el arranque.
+    - `ui/js/desktop-controls.js`: nueva pestaña **Podcasts** en el Catálogo
+      Completo, etiqueta de fuente **ViX** y contador de ViX.
+    - `ui/css/desktop-patches.css`: color de la etiqueta ViX.
+    - Verificado en real: `/vixCatalog` devuelve 258 títulos únicos
+      (54 películas, 52 series, 52 novelas, 40 micro-dramas, 60 podcasts);
+      Películas suma 54 tarjetas ViX, Series 52, Novelas 91 y Podcasts 60
+      (más 30 de MovieZone). Al pulsar una tarjeta ViX se abre
+      `https://vix.com/es-es/search?q=<título>` en el navegador integrado (la
+      reproducción de ViX sigue siendo suya, con cuenta y DRM).
+    - Cache-busters: `desktop-controls.js?v=2.0.34` y
+      `desktop-patches.css?v=2.0.75-gama`.
+
 132. **Catálogo completo con la fuente en cada portada y anime de TioAnime/JKAnime**
     - Petición del usuario: identificar en cada portada de qué catálogo viene
       (Cuevana, SoloLatino, PelisPlusHD, Animax) e incluir el catálogo anime de
