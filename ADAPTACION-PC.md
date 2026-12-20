@@ -828,6 +828,18 @@ Reaplicar los puntos 1 y 2 (el 3 y 4 son configuración de usuario) o conservar 
       **12 en paralelo con 5 s** para no descartar canales lentos (la lista
       curada de SuperXLatino respondía 39/40 con 6 s y solo ~89 % con 3,5 s).
 
+142. **Acceso visible al gestor de canales IPTV**
+    - Reporte del usuario: el gestor no se visualizaba.
+    - El módulo ya cargaba, pero el único acceso estaba dentro de Ajustes →
+      Agregar API / M3U. Se añade un botón flotante "Gestionar canales IPTV"
+      en la pantalla de inicio (encima del de Catálogo Completo) que abre el
+      gestor directamente.
+    - `ui/css/desktop-patches.css`: estilo propio del botón flotante (azul).
+    - Verificado en la app real: el botón aparece en Inicio y abre el gestor
+      con las 1.036 entradas; también sigue disponible en Ajustes.
+    - Cache-busters: `desktop-iptv-manager.js?v=1.0.1` y
+      `desktop-patches.css?v=2.0.79-gama`.
+
 141. **Gestor de canales IPTV: editar, curar, eliminar y restaurar**
     - Petición del usuario: catálogo IPTV más estructurado y con diseño
       profesional, pudiendo editar, curar y eliminar canales.

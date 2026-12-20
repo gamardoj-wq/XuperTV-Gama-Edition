@@ -282,9 +282,30 @@
     if (box && box.parentNode === panel) panel.insertBefore(btn, box.nextSibling);
     else panel.insertBefore(btn, panel.firstChild);
   }
-  setInterval(mountLauncher, 2000);
-  document.addEventListener("DOMContentLoaded", mountLauncher);
-  if (document.readyState !== "loading") mountLauncher();
+
+  /* Botón flotante en la pantalla de inicio para que el gestor sea visible
+     sin tener que entrar en Ajustes. */
+  function mountHomeFab() {
+    var home = document.getElementById("screen-home");
+    if (!home || document.getElementById("iptvm-fab")) return;
+    var fab = document.createElement("button");
+    fab.type = "button";
+    fab.id = "iptvm-fab";
+    fab.className = "desktop-catalog-fab iptvm-fab";
+    fab.textContent = "Gestionar canales IPTV";
+    fab.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      open();
+    });
+    home.appendChild(fab);
+  }
+  function mountAll() {
+    mountHomeFab();
+    mountLauncher();
+  }
+  setInterval(mountAll, 2000);
+  document.addEventListener("DOMContentLoaded", mountAll);
+  if (document.readyState !== "loading") mountAll();
 
   window.__xuperIptvManager = { open: open, close: close };
 })();
