@@ -282,16 +282,16 @@ function jkCatalog(page, cb, query) {
 
 function jkEpisodes(slug, cb) {
   slug = String(slug || "").replace(/^\/+|\/+$/g, "");
-  if (!/^[a-z0-9-]+$/i.test(slug)) return cb(new Error("Serie de JKAnime no v�lida"));
+  if (!/^[a-z0-9-]+$/i.test(slug)) return cb(new Error("Serie de JKAnime no válida"));
   requestText("https://jkanime.net/" + slug + "/", null, function (err, html) {
     if (err) return cb(err);
     var title = decodeEntities((/property="og:title"\s+content="([^"]+)"/.exec(html) || [])[1] || slug).replace(/\s*-\s*anime\b[\s\S]*$/i, "").trim() || slug;
-    /* "�ltimo episodio" enlaza al m�ximo: /serie/12/ */
+    /* "Último episodio" enlaza al máximo: /serie/12/ */
     var last = /href="https:\/\/jkanime\.net\/[^"]+?\/(\d+)\/?"\s+id="uep"/.exec(html) ||
       /id="uep"[\s\S]{0,300}?href="https:\/\/jkanime\.net\/[^"]+?\/(\d+)\/?"/.exec(html);
     var max = last ? Number(last[1]) : 0;
     if (!max) {
-      /* Sin enlace de "�ltimo episodio": puede ser una pel�cula con un solo v�deo. */
+      /* Sin enlace de "Último episodio": puede ser una película con un solo vídeo. */
       var single = /video\[0\]/.test(html);
       if (!single) return cb(new Error("JKAnime no expuso episodios de " + slug));
       max = 1;

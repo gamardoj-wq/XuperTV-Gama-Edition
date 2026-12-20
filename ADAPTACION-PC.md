@@ -828,6 +828,25 @@ Reaplicar los puntos 1 y 2 (el 3 y 4 son configuración de usuario) o conservar 
       **12 en paralelo con 5 s** para no descartar canales lentos (la lista
       curada de SuperXLatino respondía 39/40 con 6 s y solo ~89 % con 3,5 s).
 
+135. **Textos del reproductor en vivo reparados (mojibake)**
+    - Reporte del usuario: en el reproductor de TV en vivo muchas palabras
+      salían mal escritas, "como jeroglíficos".
+    - Causa: `ui/index.html` tenía cadenas doblemente codificadas (UTF-8 leído
+      como Windows-1252 varias veces). Ejemplos: «Formato: Pantalla completa»,
+      «Buscar dispositivos», «Cerrar», «PC EDITION · V2.0», «Búsqueda popular»,
+      «detrás del gato», «3840×2160», «SECCIÓN».
+    - Se decodificaron las rachas afectadas hasta su texto correcto (58
+      cambios), sin tocar la estructura ni el JavaScript del reproductor.
+    - `service/anime-sources.js`: reparados 6 caracteres U+FFFD en comentarios y
+      mensajes («Último episodio», «película», «vídeo», «válida»).
+    - Se normalizaron a LF los archivos que el checkout de git había dejado en
+      CRLF (index.html, desktop-controls.js, desktop-patches.css, vix-meta.js,
+      index.js), sin BOM.
+    - Verificado en la app real: la barra del reproductor en vivo muestra
+      «← Salir», «⚙ Opciones», «▣ Formato: Normal», «▣ Transmitir»,
+      «⛶ Pantalla completa», «↻ Buscar dispositivos», «×», sin textos
+      sospechosos; A&E HD reproduce (readyState 4, 7,4 s a los 12 s).
+
 134. **Catálogo de ViX retirado**
     - Petición del usuario: quitar el catálogo de ViX.
     - Se revirtieron los cambios de la entrada 133: `vixMeta.getCatalog`, la
