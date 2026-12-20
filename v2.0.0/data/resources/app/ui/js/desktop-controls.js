@@ -2028,6 +2028,7 @@
       var statusEl = document.getElementById("player-status");
       if (video) {
         try { video.pause(); } catch (_) {}
+        if (video.__dcatErrHandler) { try { video.removeEventListener("error", video.__dcatErrHandler); } catch (_) {} video.__dcatErrHandler = null; }
         if (window.XuperDesktopMedia) window.XuperDesktopMedia.stop(video);
         video.removeAttribute("src");
       }
@@ -2108,6 +2109,13 @@
 
       var attempt = 0;
       var playTimer = null;
+      var retryScheduled = false;
+      function scheduleRetry(message) {
+        if (retryScheduled || attempt >= 3 || !customPlayerActive) return;
+        retryScheduled = true;
+        if (message && statusEl) statusEl.textContent = message;
+        setTimeout(function () { retryScheduled = false; startAttempt(); }, 500);
+      }
       function startAttempt() {
         attempt++;
         if (playTimer) { clearTimeout(playTimer); playTimer = null; }
@@ -2115,7 +2123,7 @@
           statusEl.style.display = "block";
           statusEl.textContent = (attempt > 1 ? "Reintentando " : "Cargando ") + (title || "video") + "…";
         }
-        fetch(svcBase + "/resolve?contentId=" + encodeURIComponent(contentId) + "&title=" + encodeURIComponent(title || "") + (attempt > 1 ? "&retry=" + attempt : ""))
+        fetch(svcBase + "/resolve?contentId=" + encodeURIComponent(contentId) + "&title=" + encodeURIComponent(title || "") + (attempt > 1 ? "&retry=" + attempt : "") + (attempt === 2 ? "&player=1" : (attempt >= 3 ? "&player=2" : "")))
         .then(function (r) { return r.json(); })
         .then(function (res) {
           if (!customPlayerActive) return;
@@ -2132,13 +2140,30 @@
             isHls: /\.m3u8/i.test(streamUrl) || !!res.isHls,
             updatedAt: Date.now()
           };
+          /* Si el motor elegido no puede abrir el título (p. ej. el relay
+             FFmpeg falla), se reintenta sin esperar al temporizador y sin
+             dejar la pantalla muda: 2º intento modo directo, 3º el completo. */
+          if (video.__dcatErrHandler) video.removeEventListener("error", video.__dcatErrHandler);
+          video.__dcatErrHandler = function () {
+            video.removeEventListener("error", video.__dcatErrHandler);
+            video.__dcatErrHandler = null;
+            if (!customPlayerActive) return;
+            if (attempt < 3) {
+              scheduleRetry(attempt === 1
+                ? "No abrió con el reproductor elegido; probando el modo directo."
+                : "El modo directo no abrió; volviendo al reproductor completo.");
+            } else if (statusEl) {
+              statusEl.textContent = "No se pudo reproducir este título. Prueba otra fuente.";
+            }
+          };
+          video.addEventListener("error", video.__dcatErrHandler);
           if (window.XuperDesktopMedia) {
             window.XuperDesktopMedia.load(video, streamUrl, {
               isHls: /\.m3u8/i.test(streamUrl) || !!res.isHls,
               isLive: false,
               onError: function (msg) {
                 if (statusEl) statusEl.textContent = msg;
-                if (attempt < 2) setTimeout(startAttempt, 1800);
+                scheduleRetry();
               }
             });
           } else {
@@ -2150,13 +2175,14 @@
             if (!customPlayerActive) return;
             var v = document.getElementById("player-video");
             if (!v || v.readyState >= 2 || v.error) return;
-            if (attempt < 2) {
-              if (statusEl) statusEl.textContent = "No abrió a tiempo. Reintentando…";
-              startAttempt();
+            if (attempt < 3) {
+              scheduleRetry(attempt === 1
+                ? "Está tardando; probando el modo directo."
+                : "El modo directo no abrió; volviendo al reproductor completo.");
             } else if (statusEl) {
               statusEl.textContent = "No se pudo abrir el título. Intenta de nuevo.";
             }
-          }, 20000);
+          }, attempt >= 3 ? 30000 : 12000);
           // Attach Spanish (.vtt) subtitles automatically when available from MovieZone
           if (Array.isArray(res.subtitles) && res.subtitles.length) {
             var esSub = res.subtitles.find(function (s) { return s && s.url && /^es/i.test(String(s.lang || "")); }) || res.subtitles[0];

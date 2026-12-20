@@ -20,13 +20,24 @@ const CACHE_DIR_NAMES = [
 
 const VALID_VIDEO_PROFILES = ["auto", "nvidia", "amd_intel", "opengl", "low_end"];
 const gpuProfilePath = path.join(app.getPath("userData"), "gpu-profile.json");
+const gpuFallbackPath = path.join(app.getPath("userData"), "gpu-fallback.json");
 function readVideoProfile() {
   try {
     const raw = JSON.parse(fs.readFileSync(gpuProfilePath, "utf8"));
-    const p = String(raw && raw.profile || "nvidia").trim();
+    const p = String(raw && raw.profile || "auto").trim();
     if (VALID_VIDEO_PROFILES.includes(p)) return p;
   } catch (_) {}
-  return "nvidia";
+  return "auto";
+}
+/* Marca que deja un arranque en el que el renderer cayo dos veces: el
+   siguiente arranque usa renderizado por software durante 6 horas, hasta
+   que un arranque estable la borra. */
+function readGpuFallback() {
+  try {
+    const raw = JSON.parse(fs.readFileSync(gpuFallbackPath, "utf8"));
+    if (raw && Date.now() - (Number(raw.at) || 0) < 6 * 60 * 60 * 1000) return raw;
+  } catch (_) {}
+  return null;
 }
 function writeVideoProfile(profile) {
   const safe = VALID_VIDEO_PROFILES.includes(profile) ? profile : "auto";
@@ -38,7 +49,10 @@ function writeVideoProfile(profile) {
 }
 
 const activeVideoProfile = readVideoProfile();
-if (activeVideoProfile === "nvidia") {
+const gpuFallback = readGpuFallback();
+if (gpuFallback) {
+  app.disableHardwareAcceleration();
+} else if (activeVideoProfile === "nvidia") {
   app.commandLine.appendSwitch("use-angle", "d3d11");
   app.commandLine.appendSwitch("ignore-gpu-blocklist");
   app.commandLine.appendSwitch("enable-gpu-compositing");
@@ -274,7 +288,7 @@ else {
     } catch (_) {}
   }
   function log() {
-    const line = "[XuperTV-3.1.96-PC] " + Array.from(arguments).map(x => String(x && x.stack || x)).join(" ") + "\n";
+    const line = "[" + new Date().toISOString() + "] [XuperTV-3.1.96-PC] " + Array.from(arguments).map(x => String(x && x.stack || x)).join(" ") + "\n";
     try {
       logWrites++;
       if (logWrites === 1 || logWrites % 25 === 0) rotateLogIfNeeded();
@@ -363,6 +377,7 @@ else {
       if (!url.startsWith("file://")) event.preventDefault();
     });
     let shown = false;
+    let rendererRecoveries = 0;
     function revealWindow(reason) {
       if (shown || !mainWindow || mainWindow.isDestroyed()) return;
       shown = true;
@@ -385,7 +400,25 @@ else {
       log("did-fail-load", code, desc, url);
       revealWindow("did-fail-load");
     });
-    mainWindow.webContents.on("render-process-gone", (_e, details) => log("render-process-gone", details && details.reason));
+    mainWindow.webContents.on("render-process-gone", (_e, details) => {
+      const reason = String(details && details.reason || "desconocido");
+      const exitCode = Number(details && details.exitCode) || 0;
+      log("render-process-gone", reason, "codigo", exitCode);
+      if (reason === "clean-exit") return;
+      /* Primera caída: recargar la ventana. Segunda: dejar marcador y
+         reiniciar con renderizado por software para el próximo arranque. */
+      if (rendererRecoveries < 1) {
+        rendererRecoveries++;
+        log("recuperando renderer: recargando la ventana");
+        setTimeout(() => {
+          try { if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.reload(); } catch (_) {}
+        }, 900);
+        return;
+      }
+      log("renderer caído dos veces: la GPU se desactivará en el próximo arranque");
+      try { fs.writeFileSync(gpuFallbackPath, JSON.stringify({ at: Date.now(), reason, exitCode }, null, 2), "utf8"); } catch (_) {}
+      setTimeout(() => { try { app.relaunch(); app.exit(0); } catch (_) {} }, 1200);
+    });
     mainWindow.webContents.on("console-message", (_e, level, message, line, sourceId) => {
       if (level >= 2 && !/passive event listener/i.test(String(message || ""))) {
         log("renderer[" + level + "]", message, sourceId + ":" + line);
@@ -405,6 +438,14 @@ else {
       log("loadFile error", err);
       revealWindow("loadFile-error");
     });
+    log("perfil de video: " + (gpuFallback ? "fallback por software (GPU desactivada)" : activeVideoProfile));
+    /* Si la ventana sigue viva un minuto, el arranque fue estable: se borra
+       el marcador para volver a intentar la GPU en el próximo inicio. */
+    setTimeout(() => {
+      try {
+        if (fs.existsSync(gpuFallbackPath)) { fs.unlinkSync(gpuFallbackPath); log("arranque estable: marcador de GPU borrado"); }
+      } catch (_) {}
+    }, 60000);
   }
 
   app.on("second-instance", () => {

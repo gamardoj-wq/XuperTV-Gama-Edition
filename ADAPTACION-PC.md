@@ -828,6 +828,24 @@ Reaplicar los puntos 1 y 2 (el 3 y 4 son configuración de usuario) o conservar 
       **12 en paralelo con 5 s** para no descartar canales lentos (la lista
       curada de SuperXLatino respondía 39/40 con 6 s y solo ~89 % con 3,5 s).
 
+136. **Arranque recuperable y VOD con reintento escalonado (Fases 1-2 del plan)**
+    - El renderer se había cerrado 11 veces según el registro, sin recuperación.
+    - `main.js`: si el renderer cae, se recarga la ventana una vez; si vuelve a
+      caer, se deja un marcador y se reinicia con la GPU desactivada durante
+      6 h (el marcador se borra tras 1 minuto estable). Se registra el motivo y
+      el código de salida.
+    - `main.js`: el registro ahora lleva fecha y hora ISO en cada línea.
+    - `main.js`: el perfil de vídeo por defecto pasa de "nvidia" a "auto"
+      (detección conservadora) en vez de asumir una GPU concreta.
+    - `ui/js/desktop-controls.js`: al abrir un título, si el reproductor
+      elegido no arranca en 12 s o da error, se reintenta en 3 pasos: elegido →
+      modo directo (P1) → reproductor completo con 30 s (P2). Mensajes de
+      estado visibles y sin reintentos duplicados.
+    - Verificado en real: al matar el renderer, la ventana se recargó sola en
+      1 s; un título que en P2 tardaba 19 s pasó a P1 a los 14 s y reprodujo a
+      los 19 s; AMC HD y A&E HD siguen reproduciendo en vivo.
+    - Cache-buster: `desktop-controls.js?v=2.0.35`.
+
 135. **Textos del reproductor en vivo reparados (mojibake)**
     - Reporte del usuario: en el reproductor de TV en vivo muchas palabras
       salían mal escritas, "como jeroglíficos".
