@@ -1927,6 +1927,7 @@
             '</select>' +
             '<select id="dcat-genre" class="dcat-select" aria-label="Género"><option value="">Todos los géneros</option></select>' +
             '<select id="dcat-year" class="dcat-select" aria-label="Año"><option value="">Todos los años</option></select>' +
+            '<select id="dcat-source" class="dcat-select" aria-label="Fuente"><option value="">Todas las fuentes</option><option value="MovieZone">MovieZone</option><option value="Pluto">Pluto</option><option value="Cuevana">Cuevana</option><option value="SoloLatino">SoloLatino</option><option value="PelisPlusHD">PelisPlusHD</option><option value="Animax">Animax</option><option value="TioAnime">TioAnime</option><option value="JKAnime">JKAnime</option></select>' +
             '<input type="search" id="dcat-search" class="dcat-search" placeholder="Buscar entre 9.800+ títulos…" autocomplete="off">' +
             '<button type="button" id="dcat-close" class="dcat-close" title="Cerrar (Esc)">×</button>' +
           '</div>' +
@@ -1958,6 +1959,7 @@
     var sortEl = document.getElementById("dcat-sort");
     var genreEl = document.getElementById("dcat-genre");
     var yearEl = document.getElementById("dcat-year");
+    var sourceEl = document.getElementById("dcat-source");
     var searchEl = document.getElementById("dcat-search");
     var prevBtn = document.getElementById("dcat-prev");
     var nextBtn = document.getElementById("dcat-next");
@@ -1970,7 +1972,7 @@
     var epSeasons = document.getElementById("dcat-ep-seasons");
     var epList = document.getElementById("dcat-ep-list");
 
-    var state = { postType: "movies", orderBy: "ID", page: 1, lastPage: 1, total: 0, query: "", genre: "", year: "", loading: false };
+    var state = { postType: "movies", orderBy: "ID", page: 1, lastPage: 1, total: 0, query: "", genre: "", year: "", source: "", loading: false };
     var customPlayerActive = false;
 
     function closeCatalog() {
@@ -2001,6 +2003,8 @@
       }
       state.postType = pt;
       state.query = "";
+      state.source = "";
+      if (sourceEl) sourceEl.value = "";
       searchEl.value = "";
       epDrawer.classList.remove("is-open");
       loadPage(1, false);
@@ -2277,6 +2281,7 @@
         card.setAttribute("data-id", itemId);
         var sourceTag = /^cv_/.test(itemId) || item.source === "cuevana" ? "Cuevana" : (/^pluto_/.test(itemId) || item.source === "pluto" ? "Pluto" : (/^sl_/.test(itemId) || item.source === "sololatino" ? "SoloLatino" : (/^pp_/.test(itemId) || item.source === "pelisplushd" ? "PelisPlusHD" : (/^ax_/.test(itemId) || item.source === "animax" ? "Animax" : (/^au_tio_/.test(itemId) || item.source === "tioanime" ? "TioAnime" : (/^au_jk_/.test(itemId) || item.source === "jkanime" ? "JKAnime" : (/^mz_/.test(itemId) || item.source === "moviezone" ? "MovieZone" : "")))))));
         var sourceClass = sourceTag === "Cuevana" ? "is-cv" : sourceTag === "SoloLatino" ? "is-sl" : sourceTag === "PelisPlusHD" ? "is-pp" : sourceTag === "Animax" ? "is-ax" : sourceTag === "TioAnime" ? "is-tio" : sourceTag === "JKAnime" ? "is-jk" : sourceTag === "MovieZone" ? "is-mz" : "is-pl";
+        card.setAttribute("data-src", sourceTag || "");
         var posterSrc = item.poster || item.landscape || "assets/original/common/bg_placehoder_vertical.png";
         var prio = (!append && idx < 12) ? ' fetchpriority="high" loading="eager"' : ' loading="lazy"';
         card.innerHTML =
@@ -2287,6 +2292,11 @@
             (sourceTag ? '<span class="dcat-source ' + sourceClass + '">' + sourceTag + '</span>' : '') +
           '</div>' +
           '<div class="dcat-card-title">' + String(item.title || "").replace(/</g, "&lt;") + '</div>';
+        var posterImg = card.querySelector(".dcat-poster");
+        if (posterImg) {
+          posterImg.addEventListener("load", function () { this.classList.add("is-loaded"); });
+          if (posterImg.complete) posterImg.classList.add("is-loaded");
+        }
         card.addEventListener("click", function () {
           if (item.externalUrl) {
             if (typeof window.__xuperOpenExternalItem === "function") window.__xuperOpenExternalItem({ externalUrl: item.externalUrl, title: item.title, poster: posterSrc });
@@ -2299,6 +2309,18 @@
         frag.appendChild(card);
       });
       grid.appendChild(frag);
+    }
+
+    function applySourceFilter() {
+      var cards = grid.querySelectorAll(".dcat-card");
+      var wanted = state.source;
+      var shown = 0;
+      for (var i = 0; i < cards.length; i++) {
+        var ok = !wanted || cards[i].getAttribute("data-src") === wanted;
+        cards[i].style.display = ok ? "" : "none";
+        if (ok) shown++;
+      }
+      if (wanted) pageInfoEl.textContent = "Página " + state.page + " de " + state.lastPage + " · " + wanted + ": " + shown;
     }
 
     function loadPage(pageNum, append) {
@@ -2330,15 +2352,14 @@
           state.lastPage = Number(res.lastPage || state.page);
           state.total = Number(res.total || (res.items || []).length);
           renderCards(res.items || [], append);
-          countEl.textContent = state.total.toLocaleString("es-AR") + " títulos disponibles en esta sección" +
-            (Number(res.cuevanaCount) ? " · " + res.cuevanaCount + " de Cuevana" : "") +
-            (Number(res.plutoCount) ? " · " + res.plutoCount + " de Pluto" : "") +
-            (Number(res.sololatinoCount) ? " · " + res.sololatinoCount + " de SoloLatino" : "") +
-            (Number(res.pelisplusCount) ? " · " + res.pelisplusCount + " de PelisPlusHD" : "") +
-            (Number(res.animaxCount) ? " · " + res.animaxCount + " de Animax" : "") +
-            (Number(res.tioanimeCount) ? " · " + res.tioanimeCount + " de TioAnime" : "") +
-            (Number(res.jkanimeCount) ? " · " + res.jkanimeCount + " de JKAnime" : "");
+          var srcParts = [];
+          [["cuevanaCount", "Cuevana"], ["plutoCount", "Pluto"], ["sololatinoCount", "SoloLatino"], ["pelisplusCount", "PelisPlusHD"], ["animaxCount", "Animax"], ["tioanimeCount", "TioAnime"], ["jkanimeCount", "JKAnime"]].forEach(function (pair) {
+            if (Number(res[pair[0]])) srcParts.push(res[pair[0]] + " " + pair[1]);
+          });
+          countEl.textContent = state.total.toLocaleString("es-AR") + " títulos · " + srcParts.length + " fuentes";
+          countEl.title = srcParts.join(" · ");
           pageInfoEl.textContent = "Página " + state.page + " de " + state.lastPage;
+          applySourceFilter();
           prevBtn.disabled = state.page <= 1;
           nextBtn.disabled = state.page >= state.lastPage;
           moreBtn.style.display = state.page < state.lastPage ? "" : "none";
@@ -2364,6 +2385,8 @@
       btn.classList.add("is-active");
       state.postType = btn.getAttribute("data-pt") || "movies";
       state.query = "";
+      state.source = "";
+      if (sourceEl) sourceEl.value = "";
       searchEl.value = "";
       epDrawer.classList.remove("is-open");
       loadPage(1, false);
@@ -2379,6 +2402,10 @@
     yearEl.addEventListener("change", function () {
       state.year = yearEl.value || "";
       loadPage(1, false);
+    });
+    sourceEl.addEventListener("change", function () {
+      state.source = sourceEl.value || "";
+      applySourceFilter();
     });
     fetch(svcBase + "/catalogApi?op=catalogNav")
       .then(function (r) { return r.json(); })

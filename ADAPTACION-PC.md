@@ -828,6 +828,27 @@ Reaplicar los puntos 1 y 2 (el 3 y 4 son configuración de usuario) o conservar 
       **12 en paralelo con 5 s** para no descartar canales lentos (la lista
       curada de SuperXLatino respondía 39/40 con 6 s y solo ~89 % con 3,5 s).
 
+139. **Catálogo Completo: filtro por fuente, contador compacto y esqueleto (Fase 5)**
+    - `ui/js/desktop-controls.js`: nuevo selector "Todas las fuentes" que filtra
+      las tarjetas ya cargadas por MovieZone, Pluto, Cuevana, SoloLatino,
+      PelisPlusHD, Animax, TioAnime o JKAnime; la cabecera muestra el total y el
+      número de fuentes (el desglose queda en el tooltip) y el pie indica
+      "Página X de Y · Fuente: N" al filtrar. Se añade data-src a cada tarjeta.
+    - Portadas con aparición suave: esqueleto animado mientras cargan y fundido
+      al terminar.
+    - `ui/css/desktop-patches.css`: esqueleto (shimmer), foco visible para
+      teclado y título/contador sin salto de línea.
+    - `ui/js/app.js`: textos de PC en Ajustes: "HLS.js + FFmpeg" en lugar de
+      "Demuxer nativo webOS", "Tu perfil en este equipo", "controles y
+      dispositivos" (sin ONN TV) y "Ajuste de imagen en pantallas recortadas".
+    - `PLAN-MEJORAS.md`: Fase 5 marcada.
+    - Verificado en real: en Anime, el filtro JKAnime deja 30 de 180 tarjetas
+      (todas JKAnime, pie "Página 1 de 55 · JKAnime: 30"); en Películas el
+      filtro JKAnime deja 0 y al quitarlo vuelven 174; el título ya no se parte
+      en dos líneas.
+    - Cache-busters: `desktop-controls.js?v=2.0.36`,
+      `desktop-patches.css?v=2.0.77-gama` y `app.js?v=3.1.191-gama`.
+
 138. **Actualizador, lanzador raíz y comprobador del proyecto (Fases 3-4)**
     - `service/index.js`: en PC `checkUpdate` ya no consulta GitHub ni nombra el
       repositorio ajeno; responde que se actualiza por Releases del proyecto.

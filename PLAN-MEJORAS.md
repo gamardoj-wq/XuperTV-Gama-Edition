@@ -169,6 +169,8 @@ Objetivo: que un título que funciona en P1 no se quede en negro en P2.
   firma de código y control parental aplicado en el servicio.
 - **Fase 4**: hecha en su mayor parte: lanzador raíz redirigido, README/LEEME al día y
   `tools/check.js` (entrada 138).
-- **Fases 5-7**: pendientes.
+- **Fase 5**: hecha (entrada 139): filtro por fuente, contador compacto, esqueleto de
+  portadas, foco visible y textos de PC.
+- **Fases 6-7**: pendientes.
 
 

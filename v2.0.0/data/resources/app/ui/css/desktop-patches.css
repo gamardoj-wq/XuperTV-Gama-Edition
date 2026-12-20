@@ -748,11 +748,13 @@ button,
   color: #ffffff;
   font-size: 26px;
   font-weight: 800;
+  white-space: nowrap;
 }
 .dcat-count {
   color: #9ca3af;
   font-size: 14px;
   margin-top: 2px;
+  white-space: nowrap;
 }
 .dcat-tabs {
   display: flex;
@@ -3330,6 +3332,25 @@ body.perf-low-end *::after {
 .dcat-source.is-tio { color: #fb7185; }
 .dcat-source.is-jk { color: #f97316; }
 .dcat-source.is-mz { color: #93c5fd; }
+
+/* Esqueleto y aparición suave de las portadas del catálogo */
+.dcat-poster-wrap {
+  background: linear-gradient(100deg, #1a1f2b 30%, #232a3a 50%, #1a1f2b 70%);
+  background-size: 220% 100%;
+  animation: dcat-shimmer 1.5s linear infinite;
+}
+.dcat-poster { opacity: 0; transition: opacity 0.25s ease; }
+.dcat-poster.is-loaded { opacity: 1; }
+.dcat-poster-wrap:has(.dcat-poster.is-loaded) { animation: none; }
+@keyframes dcat-shimmer {
+  0% { background-position: 220% 0; }
+  100% { background-position: -220% 0; }
+}
+
+/* Foco visible para teclado en el catálogo */
+.dcat-tab:focus-visible, .dcat-select:focus-visible, .dcat-search:focus-visible,
+.dcat-close:focus-visible, .dcat-page-btn:focus-visible, .dcat-card:focus-visible,
+.dcat-ep-card:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
 
 /* Flechas de desplazamiento de las filas del catálogo */
 .rail-scroll-overlay {
