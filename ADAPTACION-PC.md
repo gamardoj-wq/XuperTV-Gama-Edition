@@ -828,6 +828,30 @@ Reaplicar los puntos 1 y 2 (el 3 y 4 son configuración de usuario) o conservar 
       **12 en paralelo con 5 s** para no descartar canales lentos (la lista
       curada de SuperXLatino respondía 39/40 con 6 s y solo ~89 % con 3,5 s).
 
+145. **Gestor IPTV: la lista propia se cortaba a 100 canales**
+    - Reporte del usuario: el gestor no mostraba los canales de la lista IPTV
+      cargada.
+    - Causa: `liveFallback.getChannels` limita cada página a 100 canales y el
+      gestor pedía la lista completa en una sola página de 100.000.
+    - `service/index.js`: la operación `iptvChannels` recorre las páginas de la
+      fuente (100 por página, hasta 60) y devuelve la lista completa.
+    - Verificado en real con una lista M3U de 774 canales: el gestor pasó de
+      mostrar 100 a 774 (total y fuente), y la fuente de prueba se eliminó
+      después.
+
+144. **Cerrar la ventana principal ya cierra la app (proceso fantasma)**
+    - Reporte del usuario: la app "desaparecía" y al volver a abrirla no se veía
+      nada; el proceso seguía en segundo plano.
+    - Causa: las ventanas auxiliares ocultas del servicio (sincronización de
+      SoloLatino) impedían que "window-all-closed" se disparara. Al cerrar la
+      ventana principal el proceso seguía vivo sin interfaz y retenía el bloqueo
+      de instancia única, así que relanzar no mostraba nada.
+    - `main.js`: al cerrarse la ventana principal se llama a `app.quit()`.
+      Además, si llega una segunda instancia sin ventana, se recrea.
+    - Verificado en real: con la app abierta se envió WM_CLOSE a la ventana y
+      todos los procesos terminaron en menos de 6 s (antes quedaban vivos). Al
+      relanzar, la ventana aparece normalmente.
+
 143. **Gestor IPTV sobre la lista cargada en el panel de canales**
     - Petición del usuario: al cargar una lista del catálogo IPTV y mostrarla
       en el panel derecho, el gestor debe trabajar sobre esa misma lista.

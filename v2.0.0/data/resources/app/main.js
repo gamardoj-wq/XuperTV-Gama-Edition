@@ -449,7 +449,14 @@ else {
     mainWindow.on("maximize", () => saveWindowConfig({ maximized: true }));
     mainWindow.on("unmaximize", () => saveWindowConfig({ maximized: false }));
     mainWindow.on("close", saveCurrentWindowBounds);
-    mainWindow.on("closed", () => { mainWindow = null; });
+    mainWindow.on("closed", () => {
+      mainWindow = null;
+      /* Las ventanas auxiliares ocultas del servicio (sincronización) impiden
+         que "window-all-closed" se dispare; al cerrar la ventana principal se
+         sale siempre para no dejar un proceso fantasma sin interfaz. */
+      log("ventana principal cerrada: saliendo");
+      app.quit();
+    });
     const fallbackReveal = setTimeout(() => revealWindow("timeout-fallback"), 2500);
     mainWindow.once("show", () => clearTimeout(fallbackReveal));
     mainWindow.loadFile(path.join(__dirname, "ui", "index.html")).catch(err => {
@@ -467,11 +474,14 @@ else {
   }
 
   app.on("second-instance", () => {
-    if (mainWindow) {
-      if (mainWindow.isMinimized()) mainWindow.restore();
-      if (!mainWindow.isVisible()) mainWindow.show();
-      mainWindow.focus();
+    if (!mainWindow || mainWindow.isDestroyed()) {
+      log("segunda instancia sin ventana: recreando");
+      createWindow().catch((err) => log("second-instance createWindow", err));
+      return;
     }
+    if (mainWindow.isMinimized()) mainWindow.restore();
+    if (!mainWindow.isVisible()) mainWindow.show();
+    mainWindow.focus();
   });
 
   app.whenReady().then(async () => {
