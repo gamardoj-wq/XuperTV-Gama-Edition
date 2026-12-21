@@ -367,6 +367,13 @@
       };
     }
     if (!/^blob:/i.test(String(url))) video.__xuperSourceUrl = url;
+    /* Un canal nuevo reinicia el intento de vuelta al modo directo; la propia
+       vuelta (misma URL) no, para no entrar en un bucle entre motores. */
+    if (!/\/liveTs\?/i.test(String(url)) && video.__xuperLastDirectUrl !== url) {
+      video.__xuperLastDirectUrl = url;
+      video.__xuperDirectFallbackTried = false;
+      video.__xuperLiveRetries = 0;
+    }
     video.__xuperLiveTsUrl = /\/liveTs\?/i.test(url) ? url : "";
     var gateway = needsGateway(url) || needsGateway(options.sourceUrl);
     /* La vista previa de la pantalla de inicio no debe transcodificar cada
@@ -381,6 +388,7 @@
       var onError = options.onError;
       var original = String(options.sourceUrl || "");
       var src = url;
+      var directUrl = url;
       var alt = "";
       if (gateway) {
         if (/^[a-z][a-z0-9+.-]*:\/\//i.test(original) || /^\\\\/.test(original)) src = original;
@@ -393,7 +401,7 @@
       }
       url = svcBase + "/liveTs?src=" + encodeURIComponent(src) + (alt ? "&alt=" + encodeURIComponent(alt) : "") + "&sid=" + liveSid(video);
       video.__xuperLiveTsUrl = url;
-      options = { isHls: false, isLive: true, forceTs: true, mime: "video/mp2t", onError: onError, sourceUrl: original, xtream: options.xtream };
+      options = { isHls: false, isLive: true, forceTs: true, mime: "video/mp2t", onError: onError, sourceUrl: original, xtream: options.xtream, directFallbackUrl: directUrl };
     }
     if (!options.isLive && !options.isHls && !options.skipRelay && wantsTranscode() && /^https?:\/\//i.test(url) && !/\.m3u8(?:$|[?#])/i.test(url) && !/^https?:\/\/127\.0\.0\.1(?::\d+)?(?:\/|$)/i.test(url)) {
       /* MP4/WebM suelen reproducirse nativamente en Chromium: se intenta
@@ -552,7 +560,7 @@
         liveBufferLatencyMinRemain: 3.0
       });
       remember(video, { kind: "mpegts", instance: tsPlayer });
-      var liveRetries = 0;
+      var liveRetries = Number(video.__xuperLiveRetries) || 0;
       var retryScheduled = false;
       tsPlayer.on(window.mpegts.Events.ERROR, function (type, detail, info) {
         if (video.__xuperLoadSeq !== loadSeq) return;
@@ -566,7 +574,7 @@
              eliminado y llena el log/renderer en pocos segundos. */
           stop(video);
           if (liveRetries < 2 && !retryScheduled) {
-            liveRetries++;
+            liveRetries++;video.__xuperLiveRetries=liveRetries;
             retryScheduled = true;
             setStatus(status === 502
               ? "El proveedor rechazó la conexión (posible límite de conexiones). Reintentando…"
@@ -580,9 +588,21 @@
                 mime: "video/mp2t",
                 onError: options.onError,
                 sourceUrl: options.sourceUrl,
-                xtream: options.xtream
+                xtream: options.xtream,
+                directFallbackUrl: options.directFallbackUrl
               });
             }, 3500 + liveRetries * 2500);
+            return;
+          }
+          /* El modo completo (FFmpeg) no logró abrir: se prueba una vez el
+             modo directo HLS, que suele funcionar aunque el relay falle. */
+          if (options.directFallbackUrl && !video.__xuperDirectFallbackTried) {
+            video.__xuperDirectFallbackTried = true;
+            setStatus("El modo completo no abrió; probando el modo directo.");
+            setTimeout(function () {
+              if (video.__xuperLoadSeq !== loadSeq) return;
+              load(video, options.directFallbackUrl, { isLive: true, isHls: true, forceDirect: true, skipRelay: true, onError: options.onError, sourceUrl: options.sourceUrl });
+            }, 700);
             return;
           }
           setStatus("No se pudo abrir el canal. Intenta de nuevo en unos segundos.");
@@ -606,8 +626,18 @@
           if (video.__xuperLoadSeq !== loadSeq) return;
           if (!video.error || (video.error.code !== 3 && video.error.code !== 4)) return;
           video.removeEventListener("error", onTsVideoErr);
-          if (liveRetries >= 2 || retryScheduled) return;
-          liveRetries++;
+          if (liveRetries >= 2 || retryScheduled) {
+            if (options.directFallbackUrl && !video.__xuperDirectFallbackTried) {
+              video.__xuperDirectFallbackTried = true;
+              setStatus("El modo completo no abrió; probando el modo directo.");
+              setTimeout(function () {
+                if (video.__xuperLoadSeq !== loadSeq) return;
+                load(video, options.directFallbackUrl, { isLive: true, isHls: true, forceDirect: true, skipRelay: true, onError: options.onError, sourceUrl: options.sourceUrl });
+              }, 700);
+            }
+            return;
+          }
+          liveRetries++;video.__xuperLiveRetries=liveRetries;
           retryScheduled = true;
           setStatus("Reintentando señal…");
           setTimeout(function () {
@@ -619,7 +649,8 @@
               mime: "video/mp2t",
               onError: options.onError,
               sourceUrl: options.sourceUrl,
-              xtream: options.xtream
+              xtream: options.xtream,
+              directFallbackUrl: options.directFallbackUrl
             });
           }, 2500);
         };

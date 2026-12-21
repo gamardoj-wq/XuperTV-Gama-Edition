@@ -828,6 +828,22 @@ Reaplicar los puntos 1 y 2 (el 3 y 4 son configuración de usuario) o conservar 
       **12 en paralelo con 5 s** para no descartar canales lentos (la lista
       curada de SuperXLatino respondía 39/40 con 6 s y solo ~89 % con 3,5 s).
 
+148. **Directo: si el modo completo no abre, pasa solo al modo directo**
+    - Reporte del usuario: TV en vivo en pantalla completa no cargaba.
+    - Comprobado: el modo directo (P1/HLS) sí reproduce, también en pantalla
+      completa (AMC HD y ECDF verificados con captura). El fallo venía del modo
+      completo (relay FFmpeg), que recibía 403 del proveedor y quedaba en un
+      bucle de reintentos que reiniciaba su contador en cada recarga.
+    - `ui/js/desktop-media.js`: el contador de reintentos del modo completo
+      ahora persiste entre recargas internas (máximo 2); si aun así no abre, se
+      reintenta una única vez en modo directo HLS, conservando la URL original.
+      Un canal nuevo reinicia el intento; el cambio de motor no, para no entrar
+      en bucle.
+    - Descartado un ajuste `-http_multiple 0` en el relay: no mejoró el 403.
+    - Verificado en real: AMC HD con P2 seleccionado pasó a HLS a los ~10 s y
+      reprodujo (readyState 4, 15,5 s). P1 sigue reproduciendo directo.
+    - Cache-buster: `desktop-media.js?v=2.0.25`.
+
 147. **El gestor IPTV sigue la lista abierta en el panel de Xtream**
     - Reporte del usuario: en "Gestionar canales IPTV" solo aparecía la lista
       por defecto, aunque cargara otras listas en el panel derecho.
