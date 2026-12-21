@@ -828,6 +828,22 @@ Reaplicar los puntos 1 y 2 (el 3 y 4 son configuración de usuario) o conservar 
       **12 en paralelo con 5 s** para no descartar canales lentos (la lista
       curada de SuperXLatino respondía 39/40 con 6 s y solo ~89 % con 3,5 s).
 
+143. **Gestor IPTV sobre la lista cargada en el panel de canales**
+    - Petición del usuario: al cargar una lista del catálogo IPTV y mostrarla
+      en el panel derecho, el gestor debe trabajar sobre esa misma lista.
+    - `ui/js/desktop-iptv-manager.js`: nuevo selector de lista en la cabecera,
+      relleno con `liveCategories` (portal y fuentes M3U propias). Al abrirse
+      toma la categoría seleccionada en el panel de canales leyendo `_cat.id`
+      de la píldora (con respaldo por índice y nombre), y todas las acciones del
+      gestor (buscar, editar, ocultar, eliminar, restaurar) se aplican a esa
+      lista. Al cerrar, intenta recargar el panel de canales.
+    - `ui/css/desktop-patches.css`: estilo del selector.
+    - Verificado en real: con "Latinoamérica (Español)" seleccionada en TV, el
+      gestor abre en fb_iptv_latam con sus 100 canales (3ABN Latino, 4Dmas
+      Noticias...), en vez de la lista del portal.
+    - Cache-busters: `desktop-iptv-manager.js?v=1.0.3` y
+      `desktop-patches.css?v=2.0.80-gama`.
+
 142. **Acceso visible al gestor de canales IPTV**
     - Reporte del usuario: el gestor no se visualizaba.
     - El módulo ya cargaba, pero el único acceso estaba dentro de Ajustes →

@@ -3547,6 +3547,16 @@ body.stv-touch-device .dcat-card { touch-action: manipulation; }
   outline: none;
 }
 .iptvm-search:focus { border-color: #38bdf8; }
+.iptvm-select {
+  max-width: 280px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.14);
+  background: rgba(255,255,255,0.05);
+  color: #e5e7eb;
+  font: 600 13px "Segoe UI", Arial, sans-serif;
+}
+.iptvm-select:focus { outline: none; border-color: #38bdf8; }
 .iptvm-close {
   width: 38px; height: 38px;
   border-radius: 50%;

@@ -5,7 +5,7 @@
      pinta la tabla y se envían las acciones. */
 
   var SERVICE = (window.XUPERTV_API && window.XUPERTV_API.devServiceUrl) || "http://127.0.0.1:8915";
-  var state = { open: false, page: 1, pageSize: 30, query: "", filter: "all", total: 0, hasMore: false, stats: null, channels: [], loading: false };
+  var state = { open: false, page: 1, pageSize: 30, query: "", filter: "all", columnId: "76182", total: 0, hasMore: false, stats: null, channels: [], loading: false };
   var overlay = null;
   var els = {};
 
@@ -31,6 +31,7 @@
       '<div class="iptvm-shell">' +
         '<div class="iptvm-head">' +
           '<div class="iptvm-title-wrap"><div class="iptvm-title">Gestor de canales IPTV</div><div class="iptvm-count" id="iptvm-count">Cargando canales.</div></div>' +
+          '<select id="iptvm-column" class="iptvm-select" aria-label="Lista de canales"></select>' +
           '<div class="iptvm-tabs" id="iptvm-tabs">' +
             '<button type="button" class="iptvm-tab is-active" data-filter="all">Todos</button>' +
             '<button type="button" class="iptvm-tab" data-filter="edited">Editados</button>' +
@@ -77,6 +78,7 @@
     els.prev = document.getElementById("iptvm-prev");
     els.next = document.getElementById("iptvm-next");
     els.search = document.getElementById("iptvm-search");
+    els.column = document.getElementById("iptvm-column");
     els.tabs = document.getElementById("iptvm-tabs");
     els.edit = document.getElementById("iptvm-edit");
     els.confirm = document.getElementById("iptvm-confirm");
@@ -84,6 +86,12 @@
     document.getElementById("iptvm-close").addEventListener("click", close);
     els.prev.addEventListener("click", function () { if (state.page > 1) loadPage(state.page - 1); });
     els.next.addEventListener("click", function () { if (state.hasMore) loadPage(state.page + 1); });
+    els.column.addEventListener("change", function () {
+      state.columnId = els.column.value || "76182";
+      state.query = "";
+      els.search.value = "";
+      loadPage(1);
+    });
     var searchTimer = null;
     els.search.addEventListener("input", function () {
       if (searchTimer) clearTimeout(searchTimer);
@@ -138,7 +146,7 @@
     build();
     state.open = true;
     overlay.classList.add("is-open");
-    loadPage(1);
+    loadCategories(true);
   }
   function close() {
     state.open = false;
@@ -147,6 +155,55 @@
       els.confirm.classList.remove("is-open");
       overlay.classList.remove("is-open");
     }
+    /* Si el panel de canales de la TV estaba abierto, recargar su lista para
+       que refleje los cambios hechos en el gestor. */
+    try {
+      var panel = document.getElementById("player-channels");
+      var pill = document.querySelector("#player-channels .pc-cat-pill.is-selected");
+      if (panel && panel.classList.contains("is-active") && pill) {
+        if (typeof pill._activate === "function") pill._activate();
+        else pill.click();
+      }
+    } catch (_) {}
+  }
+
+  /* Carga las listas/columnas disponibles (portal y fuentes M3U propias) y
+     abre el gestor en la misma que esté seleccionada en el panel de canales. */
+  function loadCategories(reset) {
+    svc("liveCategories", {}).then(function (res) {
+      var cats = (res && res.categories) || [];
+      var html = "", seen = {};
+      cats.forEach(function (cat) {
+        var id = String(cat && (cat.id || cat.code) || "");
+        if (!id || seen[id]) return;
+        seen[id] = 1;
+        html += '<option value="' + esc(id) + '">' + esc(cat.name || id) + '</option>';
+      });
+      if (!seen[state.columnId]) html = '<option value="' + esc(state.columnId) + '">Todos</option>' + html;
+      els.column.innerHTML = html;
+      if (reset) {
+        var pill = document.querySelector("#player-channels .pc-cat-pill.is-selected");
+        var catObj = pill && pill._cat;
+        if (catObj && typeof catObj === "object" && (catObj.id || catObj.code)) {
+          state.columnId = String(catObj.id || catObj.code);
+        } else {
+          var idx = pill && pill._idx !== undefined ? Number(pill._idx) : -1;
+          if (idx >= 0 && cats[idx] && (cats[idx].id || cats[idx].code)) {
+            state.columnId = String(cats[idx].id || cats[idx].code);
+          } else {
+            var txt = pill ? String(pill.textContent || "").trim() : "";
+            var match = txt ? cats.filter(function (cat) { return String(cat && cat.name || "").trim() === txt; })[0] : null;
+            if (match && (match.id || match.code)) state.columnId = String(match.id || match.code);
+          }
+        }
+      }
+      els.column.value = state.columnId;
+      if (els.column.value !== state.columnId && els.column.options.length) {
+        state.columnId = els.column.options[0].value;
+        els.column.value = state.columnId;
+      }
+      loadPage(1);
+    }).catch(function () { loadPage(1); });
   }
 
   function loadPage(page) {
@@ -154,7 +211,7 @@
     state.page = Math.max(1, page || 1);
     state.loading = true;
     els.body.innerHTML = '<div class="iptvm-loading">Cargando canales.</div>';
-    svc("iptvChannels", { page: state.page, pageSize: state.pageSize, query: state.query, filter: state.filter })
+    svc("iptvChannels", { columnId: state.columnId, page: state.page, pageSize: state.pageSize, query: state.query, filter: state.filter })
       .then(function (res) {
         state.loading = false;
         if (!res || res.returnValue === false) {
