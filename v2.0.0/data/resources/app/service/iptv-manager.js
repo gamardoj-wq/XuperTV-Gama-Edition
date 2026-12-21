@@ -41,13 +41,16 @@ function save() {
 }
 
 function keyOf(channel) {
+  /* Las cuentas Xtream reutilizan ids de canal entre servidores distintos:
+     el servidor forma parte de la identidad. */
+  var prefix = channel && channel.xtream && channel.xtream.server ? String(channel.xtream.server) + "|" : "";
   var identity = String(channel && (channel.channelCode || channel.id || channel.streamUrl) || "");
-  if (!identity) {
+  if (!identity || !String(channel && (channel.channelCode || channel.id || channel.streamUrl) || "")) {
     identity = String(channel && channel.source || "") + "|" +
       String(channel && channel.name || "") + "|" +
       String(channel && (channel.channelNumber || channel.index) || "");
   }
-  return crypto.createHash("sha1").update(identity).digest("hex").slice(0, 16);
+  return crypto.createHash("sha1").update(prefix + identity).digest("hex").slice(0, 16);
 }
 
 function snapshotOf(channel) {

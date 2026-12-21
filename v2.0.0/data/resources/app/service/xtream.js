@@ -524,6 +524,7 @@ function getLive(account, cb) {
         return !curation.isBlockedTitle(channel.name);
       });
       if (!channels.length) return cb(new Error("La cuenta IPTV no tiene canales en vivo"));
+      try { var _iptv = require("./iptv-manager"); channels = _iptv.apply(channels); } catch (_) {}
       cb(null, {
         account: { server: acc.base, user: acc.user, country: acc.country, formats: acc.outputFormats },
         categories: allowedCategories,

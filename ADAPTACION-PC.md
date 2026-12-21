@@ -828,6 +828,25 @@ Reaplicar los puntos 1 y 2 (el 3 y 4 son configuración de usuario) o conservar 
       **12 en paralelo con 5 s** para no descartar canales lentos (la lista
       curada de SuperXLatino respondía 39/40 con 6 s y solo ~89 % con 3,5 s).
 
+146. **Gestor IPTV: también las cuentas Xtream del catálogo**
+    - Reporte del usuario: al seleccionar una fuente como "Código · hope81.top ·
+      Db82h4" y cargarla en el panel derecho, no aparecía en el gestor.
+    - Causa: el gestor solo listaba columnas de `/liveChannels`; las cuentas
+      Xtream se guardan en `xuper_m3u_addons` (localStorage) y se sirven por
+      `xtreamApi`.
+    - `ui/js/desktop-iptv-manager.js`: el selector incluye las cuentas Xtream
+      (solo lectura de esa lista) y, al elegirlas, pide sus canales pasando la
+      cuenta al servicio.
+    - `service/index.js`: `iptvChannels` acepta la cuenta Xtream y devuelve sus
+      canales vía `xtream.getLive`.
+    - `service/xtream.js`: aplica las ediciones, ocultos y eliminados del gestor
+      a la lista de canales en vivo.
+    - `service/iptv-manager.js`: la identidad de un canal Xtream incluye el
+      servidor (los ids se repiten entre cuentas).
+    - Verificado en real: la cuenta "Código · hope81.top · Db82h4" carga 1.927
+      canales en el gestor; ocultar uno lo quita de la lista, aparece en la
+      papelera y restaurarlo lo devuelve.
+
 145. **Gestor IPTV: la lista propia se cortaba a 100 canales**
     - Reporte del usuario: el gestor no mostraba los canales de la lista IPTV
       cargada.

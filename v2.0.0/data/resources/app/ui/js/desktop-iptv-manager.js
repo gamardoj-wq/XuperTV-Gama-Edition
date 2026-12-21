@@ -8,6 +8,19 @@
   var state = { open: false, page: 1, pageSize: 30, query: "", filter: "all", columnId: "76182", total: 0, hasMore: false, stats: null, channels: [], loading: false };
   var overlay = null;
   var els = {};
+  var xtreamById = {};
+
+  /* Cuentas Xtream/M3U que la app guarda en localStorage (solo lectura: el
+     gestor no modifica esa lista). */
+  function readXtreamAddons() {
+    try {
+      var list = JSON.parse(localStorage.getItem("xuper_m3u_addons") || "[]");
+      if (!Array.isArray(list)) return [];
+      return list.filter(function (a) { return a && a.xtream && a.xtream.server; }).map(function (a, i) {
+        return { id: String(a.id || ("xt" + i)), name: String(a.name || ("Xtream " + (a.xtream.user || ""))), xtream: a.xtream };
+      });
+    } catch (_) { return []; }
+  }
 
   function svc(method, payload) {
     return fetch(SERVICE + "/" + method + "?q=" + encodeURIComponent(JSON.stringify(payload || {})))
@@ -179,6 +192,14 @@
         seen[id] = 1;
         html += '<option value="' + esc(id) + '">' + esc(cat.name || id) + '</option>';
       });
+      xtreamById = {};
+      readXtreamAddons().forEach(function (addon) {
+        var value = "xtream:" + addon.id;
+        if (seen[value]) return;
+        seen[value] = 1;
+        xtreamById[value] = addon;
+        html += '<option value="' + esc(value) + '">★ ' + esc(addon.name) + ' (Xtream)</option>';
+      });
       if (!seen[state.columnId]) html = '<option value="' + esc(state.columnId) + '">Todos</option>' + html;
       els.column.innerHTML = html;
       if (reset) {
@@ -211,7 +232,18 @@
     state.page = Math.max(1, page || 1);
     state.loading = true;
     els.body.innerHTML = '<div class="iptvm-loading">Cargando canales.</div>';
-    svc("iptvChannels", { columnId: state.columnId, page: state.page, pageSize: state.pageSize, query: state.query, filter: state.filter })
+    var payload = { page: state.page, pageSize: state.pageSize, query: state.query, filter: state.filter };
+    if (/^xtream:/.test(state.columnId)) {
+      var addon = xtreamById[state.columnId];
+      if (!addon) {
+        els.body.innerHTML = '<div class="iptvm-loading">La cuenta Xtream ya no está disponible.</div>';
+        return;
+      }
+      payload.xtream = addon.xtream;
+    } else {
+      payload.columnId = state.columnId;
+    }
+    svc("iptvChannels", payload)
       .then(function (res) {
         state.loading = false;
         if (!res || res.returnValue === false) {

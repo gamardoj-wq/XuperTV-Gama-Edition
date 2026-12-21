@@ -179,6 +179,7 @@ function resolveStream(e,r){var _slcid=String((e.payload||{}).contentId||"");if(
     respond(e,null,{channels:filtered.slice((pg-1)*ps,pg*ps),page:pg,pageSize:ps,total:filtered.length,sourceTotal:all.length,hasMore:pg*ps<filtered.length,stats:iptvManager.stats()})
   };
   var cached=_readLiveCache(col);
+  if(r.xtream&&xtream)return xtream.getLive(r.xtream,function(xe,xr){if(xe)return fail(e,xe);send((xr&&xr.channels)||[])});
   if(cached&&cached.channels)return send(cached.channels);
   if(liveFallback&&String(col).indexOf("fb_")===0){
     /* getChannels limita cada página a 100; se recorren las páginas para que
