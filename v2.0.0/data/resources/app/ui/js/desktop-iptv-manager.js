@@ -217,6 +217,21 @@
             if (match && (match.id || match.code)) state.columnId = String(match.id || match.code);
           }
         }
+        /* Si el panel de Xtream está abierto, manda la cuenta que se está
+           viendo allí, aunque el panel de canales de la TV esté en "Todos". */
+        try {
+          var xs = window.__xuperXtream && typeof window.__xuperXtream.get === "function" ? window.__xuperXtream.get() : null;
+          if (xs && xs.open && xs.account) {
+            var addon = readXtreamAddons().filter(function (a) { return a.name === xs.account; })[0];
+            if (addon) state.columnId = "xtream:" + addon.id;
+          }
+        } catch (_) {}
+      }
+      if (!seen[state.columnId]) {
+        var extra = document.createElement("option");
+        extra.value = state.columnId;
+        extra.textContent = "Lista seleccionada (" + state.columnId + ")";
+        els.column.appendChild(extra);
       }
       els.column.value = state.columnId;
       if (els.column.value !== state.columnId && els.column.options.length) {

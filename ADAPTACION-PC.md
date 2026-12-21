@@ -828,6 +828,20 @@ Reaplicar los puntos 1 y 2 (el 3 y 4 son configuración de usuario) o conservar 
       **12 en paralelo con 5 s** para no descartar canales lentos (la lista
       curada de SuperXLatino respondía 39/40 con 6 s y solo ~89 % con 3,5 s).
 
+147. **El gestor IPTV sigue la lista abierta en el panel de Xtream**
+    - Reporte del usuario: en "Gestionar canales IPTV" solo aparecía la lista
+      por defecto, aunque cargara otras listas en el panel derecho.
+    - Causa: cuando el panel abierto es el de Xtream no hay píldora de
+      categoría del panel de TV que seguir; el gestor se quedaba en "Todos".
+    - `ui/js/desktop-iptv-manager.js`: al abrirse, si el panel de Xtream está
+      abierto con una cuenta, selecciona esa cuenta en el gestor. Además, si la
+      lista pedida no está en las categorías, se conserva como opción propia en
+      vez de volver a la primera.
+    - Verificado en real: con "Queen Pro · 57673" abierta en Xtream, el gestor
+      abre en esa cuenta y carga 12.844 canales; con "Latinoamérica (Español)"
+      en el panel de TV sigue abriendo fb_iptv_latam.
+    - Cache-buster: `desktop-iptv-manager.js?v=1.0.4`.
+
 146. **Gestor IPTV: también las cuentas Xtream del catálogo**
     - Reporte del usuario: al seleccionar una fuente como "Código · hope81.top ·
       Db82h4" y cargarla en el panel derecho, no aparecía en el gestor.
