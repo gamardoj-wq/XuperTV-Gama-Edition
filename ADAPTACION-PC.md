@@ -828,6 +828,26 @@ Reaplicar los puntos 1 y 2 (el 3 y 4 son configuración de usuario) o conservar 
       **12 en paralelo con 5 s** para no descartar canales lentos (la lista
       curada de SuperXLatino respondía 39/40 con 6 s y solo ~89 % con 3,5 s).
 
+149. **Integraciones de Nova: TMDB y OpenSubtitles preparadas para clave**
+    - Análisis previo en `NOVA-ANALISIS.md`: de las funciones pedidas, XuPer ya
+      tenía servidores VOD/sitios, Pluto TV y cambio automático de servidor;
+      faltaban TMDB, OpenSubtitles, deportes y torrent.
+    - `service/tmdb.js` (nuevo): metadatos por título/año (póster, sinopsis,
+      géneros, reparto, duración, id IMDb) con caché de 24 h. Clave en
+      `<userData>/tmdb-key.txt` (v3 o token v4) o `TMDB_API_KEY`.
+    - `service/opensubtitles.js` (nuevo): búsqueda por título/temporada/
+      episodio/idioma y descarga de subtítulos convertidos a WebVTT. Clave en
+      `<userData>/opensubtitles-key.txt` y usuario/contraseña en
+      `opensubtitles-user.txt`.
+    - `service/index.js`: operaciones `tmdbApi` (status/search/details/enrich) y
+      `subtitleApi` (status/search/download).
+    - Verificado: sin clave ambas responden con el aviso y la ruta del archivo;
+      con claves de prueba, TMDB devuelve 401 controlado y OpenSubtitles
+      responde a nivel de API (conectividad y formato correctos). Falta probar
+      con claves reales.
+    - Deportes (Sofascore da 403) y torrent (descartado por copyright) quedan
+      pendientes en `NOVA-ANALISIS.md`.
+
 148. **Directo: si el modo completo no abre, pasa solo al modo directo**
     - Reporte del usuario: TV en vivo en pantalla completa no cargaba.
     - Comprobado: el modo directo (P1/HLS) sí reproduce, también en pantalla

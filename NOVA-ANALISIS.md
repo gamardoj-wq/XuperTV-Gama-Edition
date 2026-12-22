@@ -73,3 +73,5 @@ Nova es un cliente cerrado: APK Android + web + CDN propio de embeds. No hay có
 - Análisis de Nova: hecho.
 - Cobertura de funciones: 3 de 7 ya están en XuPer (VOD, Pluto, cambio de servidor).
 - 8A/8B/8C en espera de claves o acceso.
+- 8A (TMDB) y 8B (OpenSubtitles) ya tienen módulo y operaciones en el servicio
+  (entrada 149); falta la clave real para verificarlos y conectarlos a la interfaz.
