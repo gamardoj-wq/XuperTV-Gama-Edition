@@ -176,5 +176,7 @@ Objetivo: que un título que funciona en P1 no se quede en negro en P2.
 - **Fase 7**: hecha la suite (`tools/smoke.js`, 14/14). Pendiente la entrega:
   firma del ejecutable (requiere certificado) y release en GitHub.
 - Pendiente: control parental aplicado en el servicio.
+- **Fase 8 (Nova)**: análisis hecho (`NOVA-ANALISIS.md`). 8A TMDB, 8B OpenSubtitles
+  y 8C Deportes esperan clave o acceso; 8D Torrent descartado.
 
 
