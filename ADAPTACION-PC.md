@@ -828,6 +828,27 @@ Reaplicar los puntos 1 y 2 (el 3 y 4 son configuración de usuario) o conservar 
       **12 en paralelo con 5 s** para no descartar canales lentos (la lista
       curada de SuperXLatino respondía 39/40 con 6 s y solo ~89 % con 3,5 s).
 
+150. **Catálogo de NovaHD (novahd.cc) integrado**
+    - Petición del usuario: ampliar el catálogo según novahd.cc.
+    - Se analizó Nova: web SPA (novahd.cc), CDN de embeds (cloudorchestranova.com)
+      y APK (NOVAtvapp/nova-app). Su API pública `/api/` entrega catálogo TMDB,
+      fichas, temporadas/episodios y fuentes HLS.
+    - `service/nova.js` (nuevo): películas, series, búsqueda, ficha con episodios
+      y resolución de fuentes (`type=movie|show`, con temporada/episodio), con
+      caché de 10 min.
+    - `service/index.js`: operación `novaApi`; el Catálogo Completo suma Nova en
+      Películas y Series (sin duplicar títulos), las fichas de serie cargan sus
+      episodios y `nv_movie_*`/`nv_ep_*` se reproducen por el proxy.
+    - `ui/js/desktop-controls.js` y CSS: etiqueta de fuente "Nova".
+    - Verificado en real: 30 películas y 30 series por página (207/210 tarjetas
+      con Nova), ficha de "Game of Thrones" con 10 episodios de la T1, y el
+      manifiesto HLS de "The Matrix" y de un episodio servidos por el proxy
+      (segmentos descargados 200).
+    - Pendiente: reproducción estable en el reproductor de la interfaz con las
+      fuentes de Nova (403 intermitentes de su CDN).
+    - Cache-busters: `desktop-controls.js?v=2.0.37` y
+      `desktop-patches.css?v=2.0.81-gama`.
+
 149. **Integraciones de Nova: TMDB y OpenSubtitles preparadas para clave**
     - Análisis previo en `NOVA-ANALISIS.md`: de las funciones pedidas, XuPer ya
       tenía servidores VOD/sitios, Pluto TV y cambio automático de servidor;

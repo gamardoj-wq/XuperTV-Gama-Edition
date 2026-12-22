@@ -1,0 +1,176 @@
+"use strict";
+
+/*
+ * Catálogo y fuentes de NovaHD (novahd.cc).
+ * - Catálogo TMDB paginado: películas, series y búsqueda.
+ * - Ficha de serie con temporadas y episodios.
+ * - Resolución de fuentes HLS por título o por episodio.
+ * Solo lectura; no se guarda nada en el paquete de la app.
+ */
+
+var https = require("https");
+var zlib = require("zlib");
+
+var BASE = "https://novahd.cc";
+var IMG = "https://image.tmdb.org/t/p";
+var CACHE_TTL = 10 * 60 * 1000;
+var cache = {};
+
+function fetchJson(pathname, cb) {
+  var hit = cache[pathname];
+  if (hit && Date.now() - hit.at < CACHE_TTL) return cb(null, hit.data);
+  var target = /^https?:/i.test(pathname) ? pathname : BASE + pathname;
+  var done = false;
+  function finish(err, data) { if (done) return; done = true; cb(err, data); }
+  var req = https.get(target, {
+    headers: {
+      "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
+      Accept: "application/json, text/plain, */*",
+      "Accept-Language": "es-ES,es;q=0.9",
+      Referer: BASE + "/",
+      Origin: BASE,
+      "Accept-Encoding": "gzip"
+    },
+    timeout: 25000
+  }, function (res) {
+    if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
+      res.resume();
+      return fetchJson(new URL(res.headers.location, target).href, function (err, data) { finish(err, data); });
+    }
+    var chunks = [];
+    res.on("data", function (d) { chunks.push(d); });
+    res.on("end", function () {
+      var buf = Buffer.concat(chunks);
+      try { if (String(res.headers["content-encoding"] || "") === "gzip") buf = zlib.gunzipSync(buf); } catch (_) {}
+      var data = null;
+      try { data = JSON.parse(buf.toString("utf8")); } catch (_) {}
+      if (res.statusCode < 200 || res.statusCode >= 300) {
+        var err = new Error((data && (data.error || data.message)) || ("HTTP " + res.statusCode + " de NovaHD"));
+        err.statusCode = res.statusCode;
+        return finish(err);
+      }
+      cache[pathname] = { at: Date.now(), data: data };
+      finish(null, data);
+    });
+  });
+  req.on("error", finish);
+  req.on("timeout", function () { try { req.destroy(); } catch (_) {} finish(new Error("NovaHD no respondió a tiempo")); });
+}
+
+function posterUrl(file) { return file ? IMG + "/w500" + String(file) : ""; }
+function backdropUrl(file) { return file ? IMG + "/w780" + String(file) : ""; }
+function yearOf(date) { var m = /^(\d{4})/.exec(String(date || "")); return m ? Number(m[1]) : null; }
+function genreList(value) {
+  return String(value || "").split(",").map(function (g) { return g.trim(); }).filter(Boolean);
+}
+
+function normalize(entry, type) {
+  if (!entry || !entry.tmdbId) return null;
+  var isShow = type === "show" || entry.type === "tv" || entry.type === "show";
+  var title = String(entry.title || entry.name || "").trim();
+  if (!title) return null;
+  return {
+    id: (isShow ? "nv_show_" : "nv_movie_") + entry.tmdbId,
+    tmdbId: Number(entry.tmdbId) || 0,
+    title: title,
+    poster: posterUrl(entry.posterPath),
+    landscape: backdropUrl(entry.backdropPath),
+    backdrop: backdropUrl(entry.backdropPath),
+    year: yearOf(entry.releaseDate || entry.firstAirDate) || "-",
+    score: entry.voteAverage ? String(Number(entry.voteAverage).toFixed(1)) : "-",
+    synopsis: String(entry.overview || "").trim(),
+    genres: genreList(entry.genres),
+    cast: entry.cast || "",
+    director: entry.director || "",
+    kind: isShow ? "serie" : "movie",
+    type: isShow ? "teleplay" : "movie",
+    source: "nova",
+    tmdbType: isShow ? "show" : "movie"
+  };
+}
+
+function listing(type, page, cb) {
+  page = Math.max(1, Number(page) || 1);
+  var endpoint = type === "shows" ? "/api/shows" : "/api/movies";
+  fetchJson(endpoint + "?page=" + page + "&sort=" + (type === "shows" ? "voteAverage" : "popularity") + "&limit=30&count=0", function (err, data) {
+    if (err) return cb(err);
+    var items = ((data && data.results) || []).map(function (x) { return normalize(x, type === "shows" ? "show" : "movie"); }).filter(Boolean);
+    cb(null, { page: page, items: items });
+  });
+}
+function movies(page, cb) { listing("movies", page, cb); }
+function shows(page, cb) { listing("shows", page, cb); }
+
+function search(query, page, cb) {
+  var q = String(query || "").trim();
+  if (!q) return cb(null, { page: 1, items: [] });
+  fetchJson("/api/search?search=" + encodeURIComponent(q) + "&page=" + (Math.max(1, Number(page) || 1)), function (err, data) {
+    if (err) return cb(err);
+    var items = ((data && data.results) || []).map(function (x) { return normalize(x, x.type === "tv" ? "show" : "movie"); }).filter(Boolean);
+    cb(null, { page: Number(page) || 1, items: items });
+  });
+}
+
+function showDetail(tmdbId, cb) {
+  var id = Number(tmdbId) || 0;
+  if (!id) return cb(new Error("Serie de Nova no válida"));
+  fetchJson("/api/shows/" + id, function (err, data) {
+    if (err) return cb(err);
+    var seasons = Array.isArray(data && data.seasons) ? data.seasons : [];
+    var normalized = seasons.map(function (season) {
+      return {
+        season: Number(season.seasonNumber) || 0,
+        episodes: (Array.isArray(season.episodes) ? season.episodes : []).map(function (ep) {
+          return {
+            number: Number(ep.episodeNumber) || 0,
+            title: String(ep.title || ("Episodio " + ep.episodeNumber)),
+            overview: String(ep.overview || ""),
+            tmdbId: Number(ep.tmdbId) || 0,
+            id: "nv_ep_" + id + "_" + (Number(season.seasonNumber) || 0) + "_" + (Number(ep.episodeNumber) || 0)
+          };
+        }).filter(function (ep) { return ep.number > 0; })
+      };
+    }).filter(function (s) { return s.episodes.length; });
+    cb(null, {
+      tmdbId: id,
+      title: String(data.title || ""),
+      seasons: normalized.map(function (s) { return s.season; }),
+      episodesBySeason: normalized
+    });
+  });
+}
+
+function sources(type, tmdbId, opts, cb) {
+  if (typeof opts === "function") { cb = opts; opts = {}; }
+  opts = opts || {};
+  var id = Number(tmdbId) || 0;
+  if (!id) return cb(new Error("Id de Nova no válido"));
+  var qs = "type=" + (type === "show" ? "show" : "movie") + "&tmdbId=" + id;
+  if (type === "show") {
+    if (opts.season) qs += "&season=" + encodeURIComponent(opts.season);
+    if (opts.episode) qs += "&episode=" + encodeURIComponent(opts.episode);
+  }
+  fetchJson("/api/sources?" + qs, function (err, data) {
+    if (err) return cb(err);
+    var list = ((data && data.sources) || []).filter(function (s) { return s && /^https?:\/\//i.test(String(s.url || "")); }).map(function (s) {
+      return {
+        url: String(s.url),
+        quality: String(s.quality || ""),
+        type: String(s.type || ""),
+        provider: String(s.provider || ""),
+        language: String(s.language || ""),
+        name: String(s.name || s.provider || "Nova"),
+        headers: s.headers && typeof s.headers === "object" ? s.headers : {}
+      };
+    });
+    cb(null, { sources: list, subtitles: (data && data.subtitles) || [] });
+  });
+}
+
+module.exports = {
+  movies: movies,
+  shows: shows,
+  search: search,
+  showDetail: showDetail,
+  sources: sources
+};
