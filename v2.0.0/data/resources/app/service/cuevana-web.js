@@ -1,10 +1,11 @@
 "use strict";
 
 /*
- * Scraping dedicado de dominios de Cuevana sin API pública (cuevanafone.lat).
- * - Lista películas, series y anime desde sus secciones paginadas.
- * - Cada ficha abre en el navegador: el reproductor del sitio ofusca los
- *   enlaces de vídeo, así que no se inventan fuentes.
+ * Scraping dedicado de dominios de Cuevana sin API pública.
+ * - cuevanafone.lat: /nuevas/, /ultimas-series/ y /peliculas-anime/.
+ * - cuevana3x.art: /nuevas-peliculas, /ultimas-series-h4n1 y /anime-movies.
+ * - Se combinan ambos sitios, se deduplica por título y se cachea 10 minutos.
+ * - Las fichas abren en el navegador: el reproductor ofusca los enlaces de vídeo.
  */
 
 var https = require("https");
@@ -12,12 +13,22 @@ var http = require("http");
 var urlmod = require("url");
 var zlib = require("zlib");
 
-var BASE = "https://cuevanafone.lat";
 var UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36";
 var CACHE_TTL = 10 * 60 * 1000;
 var cache = {};
 
-var SECTIONS = { movies: "/nuevas/", tvshows: "/ultimas-series/", animes: "/peliculas-anime/" };
+var SITES = [
+  {
+    base: "https://cuevanafone.lat",
+    sections: { movies: "/nuevas/", tvshows: "/ultimas-series/", animes: "/peliculas-anime/" },
+    parse: parseFone
+  },
+  {
+    base: "https://cuevana3x.art",
+    sections: { movies: "/nuevas-peliculas", tvshows: "/ultimas-series-h4n1", animes: "/anime-movies" },
+    parse: parse3x
+  }
+];
 
 function requestText(target, cb, redirects) {
   redirects = redirects || 0;
@@ -54,16 +65,35 @@ function requestText(target, cb, redirects) {
   req.on("timeout", function () { try { req.destroy(); } catch (_) {} finish(new Error("Cuevana no respondió a tiempo")); });
 }
 
+var ENTITIES = { aacute: "á", eacute: "é", iacute: "í", oacute: "ó", uacute: "ú", ntilde: "ñ", Aacute: "Á", Eacute: "É", Iacute: "Í", Oacute: "Ó", Uacute: "Ú", Ntilde: "Ñ", iexcl: "¡", iquest: "¿", laquo: "«", raquo: "»", middot: "·", hellip: "…", mdash: "—", ndash: "–", apos: "'", quot: '"', amp: "&", lt: "<", gt: ">", deg: "°", ordf: "ª", ordm: "º" };
+
 function decodeEntities(text) {
   return String(text || "")
     .replace(/&#x([0-9a-f]+);/gi, function (_, hex) { return String.fromCharCode(parseInt(hex, 16)); })
     .replace(/&#(\d+);/g, function (_, dec) { return String.fromCharCode(Number(dec)); })
-    .replace(/&#0?39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+    .replace(/&([a-z]+);/gi, function (match, name) { return ENTITIES[name] !== undefined ? ENTITIES[name] : match; })
     .replace(/<[^>]+>/g, "").trim();
 }
 
-function parseCards(html) {
+function makeItem(href, poster, title, year, kind, base) {
+  var slug = String(href || "").replace(/\/+$/, "").split("/").pop();
+  if (!slug || !title) return null;
+  return {
+    id: "cwx_" + slug,
+    title: title,
+    poster: poster || "",
+    landscape: "",
+    year: year || "-",
+    score: "-",
+    synopsis: "",
+    kind: kind,
+    type: kind === "serie" ? "teleplay" : "movie",
+    source: "cuevanaweb",
+    externalUrl: base + href
+  };
+}
+
+function parseFone(html, base) {
   var items = [];
   var parts = String(html || "").split(/<article class="TPost/);
   for (var i = 1; i < parts.length; i++) {
@@ -73,23 +103,24 @@ function parseCards(html) {
     var poster = (/data-src="([^"]+)"/.exec(img) || /src="([^"]+)"/.exec(img) || [])[1] || "";
     var title = decodeEntities((/<h2 class="Title">([\s\S]*?)<\/h2>/.exec(chunk) || [])[1] || (/alt="([^"]*)"/.exec(img) || [])[1] || "");
     var year = (((/<span class="Qlty Yr">([^<]*)<\/span>/.exec(chunk) || [])[1] || "").match(/\d{4}/) || [])[0] || "-";
-    if (!href || !title) continue;
-    var kind = /\/serie/i.test(href) ? "serie" : "movie";
-    var slug = href.replace(/\/+$/, "").split("/").pop();
-    if (!slug) continue;
-    items.push({
-      id: "cwx_" + slug,
-      title: title,
-      poster: poster,
-      landscape: "",
-      year: year,
-      score: "-",
-      synopsis: "",
-      kind: kind,
-      type: kind === "serie" ? "teleplay" : "movie",
-      source: "cuevanaweb",
-      externalUrl: BASE + href
-    });
+    var item = makeItem(href, poster, title, year, /\/serie/i.test(href) ? "serie" : "movie", base);
+    if (item) items.push(item);
+  }
+  return items;
+}
+
+function parse3x(html, base) {
+  var items = [];
+  var parts = String(html || "").split(/<li[^>]*TPostMv/);
+  for (var i = 1; i < parts.length; i++) {
+    var chunk = parts[i];
+    var href = (/<a href="([^"]+)"/.exec(chunk) || [])[1] || "";
+    var img = (/<img[^>]+>/.exec(chunk) || [])[0] || "";
+    var poster = (/data-src="([^"]+)"/.exec(img) || [])[1] || "";
+    var title = decodeEntities((/<h2 class="Title">([\s\S]*?)<\/h2>/.exec(chunk) || [])[1] || (/alt="([^"]*)"/.exec(img) || [])[1] || "");
+    var year = (/<span class=Year>(\d{4})<\/span>/.exec(chunk) || [])[1] || "-";
+    var item = makeItem(href, poster, title, year, /\/serie/i.test(href) ? "serie" : "movie", base);
+    if (item) items.push(item);
   }
   return items;
 }
@@ -98,24 +129,45 @@ function browse(postType, page, query, cb) {
   if (typeof query === "function") { cb = query; query = ""; }
   page = Math.max(1, Number(page) || 1);
   var q = String(query || "").trim();
-  var key, target;
-  if (q) {
-    key = "q:" + q;
-    target = BASE + "/?s=" + encodeURIComponent(q);
-  } else {
-    var section = SECTIONS[postType] || SECTIONS.movies;
-    key = section + page;
-    target = BASE + section + (page > 1 ? "page/" + page + "/" : "");
+  var collected = [], pending = SITES.length, firstErr = null;
+  function done() {
+    if (--pending > 0) return;
+    var seen = {}, items = [];
+    collected.forEach(function (item) {
+      var key = String(item.title || "").trim().toLowerCase();
+      if (!key || seen[key]) return;
+      seen[key] = true;
+      items.push(item);
+    });
+    if (!items.length && firstErr) return cb(firstErr);
+    cb(null, { page: page, items: items, hasMore: items.length > 0 });
   }
-  var hit = cache[key];
-  if (hit && Date.now() - hit.at < CACHE_TTL) return cb(null, hit.val);
-  requestText(target, function (err, html) {
-    if (err) return cb(err);
-    var items = parseCards(html);
-    var val = { page: page, items: items, hasMore: /page\/\d+\//.test(html) };
-    cache[key] = { at: Date.now(), val: val };
-    cb(null, val);
+  SITES.forEach(function (site) {
+    var target;
+    if (q) {
+      target = site.base + "/?s=" + encodeURIComponent(q);
+    } else {
+      var section = String(site.sections[postType] || site.sections.movies);
+      target = page > 1 ? site.base + section.replace(/\/$/, "") + "/page/" + page + "/" : site.base + section;
+    }
+    var hit = cache[target];
+    if (hit && Date.now() - hit.at < CACHE_TTL) {
+      collected = collected.concat(hit.val);
+      return done();
+    }
+    requestText(target, function (err, html) {
+      if (err) firstErr = firstErr || err;
+      else {
+        var items = site.parse(html, site.base);
+        if (postType === "tvshows") {
+          items.forEach(function (x) { if (x.kind !== "serie") { x.kind = "serie"; x.type = "teleplay"; } });
+        }
+        cache[target] = { at: Date.now(), val: items };
+        collected = collected.concat(items);
+      }
+      done();
+    });
   });
 }
 
-module.exports = { browse: browse, parseCards: parseCards, base: BASE };
+module.exports = { browse: browse, parseFone: parseFone, parse3x: parse3x, sites: SITES.map(function (s) { return s.base; }) };

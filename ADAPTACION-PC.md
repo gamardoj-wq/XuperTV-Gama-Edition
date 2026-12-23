@@ -828,6 +828,17 @@ Reaplicar los puntos 1 y 2 (el 3 y 4 son configuración de usuario) o conservar 
       **12 en paralelo con 5 s** para no descartar canales lentos (la lista
       curada de SuperXLatino respondía 39/40 con 6 s y solo ~89 % con 3,5 s).
 
+158. **Scraping de Cuevana ampliado a cuevana3x.art**
+    - Continuación de la entrada 157.
+    - `service/cuevana-web.js`: se combinan ahora cuevanafone.lat y
+      cuevana3x.art (/nuevas-peliculas, /ultimas-series-h4n1, /anime-movies),
+      deduplicando por título; se decodifican entidades HTML con nombre
+      (&uacute;, &ntilde;…) además de las numéricas.
+    - Verificado en real: Películas 22, Series 23 y Anime 43 títulos por página
+      (El viaje de Chihiro, Your name, Eşref Tek…); búsqueda "dune" con 37.
+    - Pendiente: cuevanav.link (SPA Next.js) y la reproducción interna en estos
+      dominios (su reproductor ofusca los enlaces).
+
 157. **Scraping dedicado de Cuevana y catálogo ampliado**
     - Petición del usuario: aplicar scraping dedicado a los dominios de Cuevana.
     - `service/cuevana-web.js` (nuevo): scraping de cuevanafone.lat (sin API

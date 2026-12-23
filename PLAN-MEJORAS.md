@@ -181,7 +181,7 @@ Objetivo: que un título que funciona en P1 no se quede en negro en P2.
   Nova se integró (entrada 150) y se retiró a petición del usuario (entrada 156);
   8D Torrent descartado.
 - **Sustitutos de catálogo**: lamovie.org y sololatino.net ya integrados; cuevanafone.lat
-  integrado por scraping (entrada 157). Pendientes: cuevanav.link, cuevana3x.art,
+  y cuevana3x.art integrados por scraping (entradas 157-158). Pendientes: cuevanav.link,
   filmin.es y cinecalidad.my.
 
 
