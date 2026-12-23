@@ -37,6 +37,14 @@ var SITES = [
     source: "PelisPlus",
     sections: { movies: "/ultimas-peliculas/", tvshows: "/series/", animes: "/genero/animacion/" },
     parse: parsePpa
+  },
+  {
+    base: "https://streamimdb.ru",
+    source: "StreamIMDB",
+    sections: { movies: "/movies", tvshows: "/tv-shows", animes: "/movies" },
+    search: "/search?q=",
+    pageQuery: "?page=",
+    parse: parseStreamImdb
   }
 ];
 
@@ -152,6 +160,21 @@ function parsePpa(html, base) {
   return items;
 }
 
+function parseStreamImdb(html, base) {
+  var items = [];
+  var parts = String(html || "").split(/<div class="cb-card">/);
+  for (var i = 1; i < parts.length; i++) {
+    var chunk = parts[i];
+    var href = (/<a href="([^"]+)"/.exec(chunk) || [])[1] || "";
+    var img = (/<img[^>]+>/.exec(chunk) || [])[0] || "";
+    var poster = (/src="([^"]+)"/.exec(img) || [])[1] || "";
+    var title = decodeEntities((/alt="([^"]*)"/.exec(img) || [])[1] || "");
+    var item = makeItem(href, poster, title, "-", /\/tv\//i.test(href) ? "serie" : "movie", base);
+    if (item) items.push(item);
+  }
+  return items;
+}
+
 function browse(postType, page, query, cb) {
   if (typeof query === "function") { cb = query; query = ""; }
   page = Math.max(1, Number(page) || 1);
@@ -186,7 +209,10 @@ function browse(postType, page, query, cb) {
       target = site.base + site.search + encodeURIComponent(q);
     } else {
       var section = String(site.sections[postType] || site.sections.movies);
-      target = page > 1 ? site.base + section.replace(/\/$/, "") + "/page/" + page + "/" : site.base + section;
+      var clean = section.replace(/\/$/, "");
+      target = page > 1
+        ? site.base + clean + (site.pageQuery ? site.pageQuery + page : "/page/" + page + "/")
+        : site.base + section;
     }
     var hit = cache[target];
     if (hit && Date.now() - hit.at < CACHE_TTL) {

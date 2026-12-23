@@ -828,6 +828,23 @@ Reaplicar los puntos 1 y 2 (el 3 y 4 son configuración de usuario) o conservar 
       **12 en paralelo con 5 s** para no descartar canales lentos (la lista
       curada de SuperXLatino respondía 39/40 con 6 s y solo ~89 % con 3,5 s).
 
+168. **StreamIMDB integrado (catálogo + reproductor en la app)**
+    - De la lista de fuentes del usuario se integró StreamIMDB
+      (streamimdb.ru): catálogo de películas y series por scraping HTML y
+      apertura de su reproductor dentro de la vista embebida de XuPer.
+    - `service/cuevana-web.js`: sitio streamimdb.ru con su parser y paginación
+      por `?page=`.
+    - `ui/js/desktop-xtream.js`: las fichas de StreamIMDB se abren en la vista
+      embebida (no en el navegador del sistema).
+    - `ui/js/desktop-controls.js` y CSS: etiqueta "StreamIMDB".
+    - Verificado en real: 35 títulos en la primera página y al pulsar una
+      tarjeta se abre streamimdb.ru dentro de la app ("página cargada").
+    - Resto de la lista: las APIs JSON probadas (superflixapi.lat) responden
+      404 en sus rutas actuales; los extractores de hosts necesitan enlaces de
+      ejemplo válidos; torrent/BitTorrent no se implementa por copyright.
+    - Cache-busters: `desktop-controls.js?v=2.0.45`,
+      `desktop-xtream.js?v=1.0.17` y `desktop-patches.css?v=2.0.87-gama`.
+
 167. **La vista previa de TV en vivo se detiene al usar el Catálogo Completo**
     - Petición del usuario: que el reproductor de TV en vivo no se cruce con el
       del catálogo al ver películas o series.
