@@ -176,7 +176,11 @@ Objetivo: que un título que funciona en P1 no se quede en negro en P2.
 - **Fase 7**: hecha la suite (`tools/smoke.js`, 14/14). Pendiente la entrega:
   firma del ejecutable (requiere certificado) y release en GitHub.
 - Pendiente: control parental aplicado en el servicio.
-- **Fase 8 (Nova)**: análisis hecho (`NOVA-ANALISIS.md`). 8A TMDB, 8B OpenSubtitles
-  y 8C Deportes esperan clave o acceso; 8D Torrent descartado.
+- **Fase 8 (Nova)**: análisis en `NOVA-ANALISIS.md`. 8A TMDB y 8B OpenSubtitles
+  tienen módulo y operaciones (entrada 149), esperando clave real. El catálogo de
+  Nova se integró (entrada 150) y se retiró a petición del usuario (entrada 156);
+  8D Torrent descartado.
+- **Sustitutos de catálogo**: lamovie.org y sololatino.net ya integrados; pendientes
+  cuevanav.link, cuevana3x.art, cuevanafone.lat, filmin.es y cinecalidad.my.
 
 
