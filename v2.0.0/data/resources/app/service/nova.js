@@ -224,11 +224,94 @@ function bestSource(type, tmdbId, opts, cb) {
   });
 }
 
+/* Colecciones curadas que pide el usuario. Se piden páginas de Nova y se
+   filtran/ordenan en local porque su API no expone esos filtros combinados. */
+var COLLECTIONS = {
+  anime: {
+    label: "Anime",
+    genres: { movie: 16, show: 16 },
+    filter: function (raw) { return /Animation/i.test(String(raw.genres || "")) && String(raw.originalLanguage || "") === "ja"; }
+  },
+  joyas: {
+    label: "Joyas ocultas",
+    sort: "voteAverage",
+    filter: function (raw) {
+      var votes = Number(raw.voteCount) || 0, rating = Number(raw.voteAverage) || 0, pop = Number(raw.popularity) || 0;
+      return votes >= 100 && votes <= 1500 && rating >= 7 && pop < 80;
+    },
+    order: function (a, b) { return (Number(b.voteAverage) || 0) - (Number(a.voteAverage) || 0); }
+  },
+  hechos: {
+    label: "Basadas en hechos reales",
+    filter: function (raw) {
+      return /History|Documentary|Biography/i.test(String(raw.genres || "")) ||
+        /true story|real events|biograph|based on a true/i.test(String(raw.keywords || ""));
+    }
+  },
+  scifi: {
+    label: "Ciencia ficción",
+    genres: { movie: 878, show: 10765 },
+    filter: function (raw) { return /Science Fiction|Sci-Fi/i.test(String(raw.genres || "")); }
+  },
+  docs: {
+    label: "Documentales",
+    genres: { movie: 99, show: 99 },
+    filter: function (raw) { return /Documentary/i.test(String(raw.genres || "")); }
+  },
+  clasicos: {
+    label: "Clásicos",
+    sort: "voteAverage",
+    filter: function (raw) {
+      var m = /^(19|20)\d{2}/.exec(String(raw.releaseDate || raw.firstAirDate || ""));
+      return !!m && Number(m[0]) <= 1985;
+    },
+    order: function (a, b) { return (Number(b.voteAverage) || 0) - (Number(a.voteAverage) || 0); }
+  }
+};
+function collectionKeys() {
+  return Object.keys(COLLECTIONS).map(function (key) { return { key: key, label: COLLECTIONS[key].label }; });
+}
+function collection(key, page, cb) {
+  var spec = COLLECTIONS[key];
+  if (!spec) return cb(new Error("Colección de Nova desconocida: " + key));
+  page = Math.max(1, Number(page) || 1);
+  var pending = 2, raws = [], firstErr = null;
+  function done() {
+    if (--pending > 0) return;
+    if (firstErr) return cb(firstErr);
+    var seen = {}, items = raws.map(function (pair) { return normalize(pair.raw, pair.type); }).filter(Boolean).filter(function (item) {
+      if (seen[item.id]) return false;
+      seen[item.id] = true;
+      return true;
+    });
+    if (spec.order) items.sort(spec.order);
+    cb(null, { key: key, label: spec.label, page: page, items: items.slice(0, 60) });
+  }
+  ["movie", "show"].forEach(function (type) {
+    var endpoint = type === "show" ? "/api/shows" : "/api/movies";
+    var qs = "?page=" + page + "&sort=" + (spec.sort || (type === "show" ? "voteAverage" : "popularity")) + "&limit=50&count=0";
+    if (spec.genres && spec.genres[type]) qs += "&withGenres=" + spec.genres[type];
+    fetchJson(endpoint + qs, function (err, data) {
+      if (err) firstErr = firstErr || err;
+      else {
+        var list = (data && data.results) || [];
+        list.forEach(function (raw) {
+          try { if (spec.filter && !spec.filter(raw)) return; } catch (_) { return; }
+          raws.push({ raw: raw, type: type });
+        });
+      }
+      done();
+    });
+  });
+}
+
 module.exports = {
   movies: movies,
   shows: shows,
   search: search,
   showDetail: showDetail,
   sources: sources,
-  bestSource: bestSource
+  bestSource: bestSource,
+  collection: collection,
+  collectionKeys: collectionKeys
 };

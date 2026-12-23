@@ -828,6 +828,27 @@ Reaplicar los puntos 1 y 2 (el 3 y 4 son configuración de usuario) o conservar 
       **12 en paralelo con 5 s** para no descartar canales lentos (la lista
       curada de SuperXLatino respondía 39/40 con 6 s y solo ~89 % con 3,5 s).
 
+152. **Colecciones curadas de Nova en el Catálogo Completo**
+    - Petición del usuario: mejorar el catálogo con Nova: anime, joyas ocultas,
+      basadas en hechos reales, ciencia ficción, documentales y clásicos.
+    - `service/nova.js`: nueva `collection(key, page)` que consulta páginas de
+      películas y series de Nova y filtra/ordena en local (su API no combina
+      esos filtros): anime (animación japonesa), joyas ocultas (nota ≥ 7, 100-
+      1.500 votos y popularidad baja), hechos reales (Historia/Documental o
+      palabras clave), ciencia ficción, documentales y clásicos (≤ 1985).
+    - `service/index.js`: `/catalogPage` acepta `collection` y devuelve esa
+      colección (cacheada como el resto); `novaApi` expone `collections` y
+      `collection`.
+    - `ui/js/desktop-controls.js`: selector "Colecciones Nova" en la cabecera
+      del Catálogo Completo, con contador propio.
+    - Verificado en real: Clásicos muestra 11 tarjetas Nova (El Padrino, 12
+      hombres sin piedad…), Anime 17, Ciencia ficción 45, Documentales 3,
+      Hechos reales 6 y Joyas ocultas 14; al quitar la colección vuelven las
+      206 tarjetas normales.
+    - Nota: en las pestañas normales se mantiene la prioridad de lamovie/MovieZone
+      sobre Nova (los duplicados de Nova no se añaden).
+    - Cache-buster: `desktop-controls.js?v=2.0.38`.
+
 151. **Reproducción de Nova estabilizada**
     - Reporte del usuario: "matrix no se ve"; 403 intermitentes del CDN de Nova.
     - Causa principal: el proxy trataba el manifiesto HLS de Nova (URL sin
