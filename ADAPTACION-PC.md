@@ -828,6 +828,16 @@ Reaplicar los puntos 1 y 2 (el 3 y 4 son configuración de usuario) o conservar 
       **12 en paralelo con 5 s** para no descartar canales lentos (la lista
       curada de SuperXLatino respondía 39/40 con 6 s y solo ~89 % con 3,5 s).
 
+167. **La vista previa de TV en vivo se detiene al usar el Catálogo Completo**
+    - Petición del usuario: que el reproductor de TV en vivo no se cruce con el
+      del catálogo al ver películas o series.
+    - `ui/js/desktop-controls.js`: al abrir el Catálogo Completo y al empezar a
+      reproducir un título se pausa y se descarga la vista previa del inicio
+      (`video.live-preview-video`), liberando conexión y motor.
+    - Verificado en real: la vista previa pasaba de reproducir (readyState 4) a
+      pausada y sin datos (readyState 0) al abrir el catálogo.
+    - Cache-buster: `desktop-controls.js?v=2.0.44`.
+
 166. **Catálogo Completo a 9 columnas**
     - Petición del usuario: pasar de 8 a 9 columnas.
     - `ui/css/desktop-patches.css`: rejilla a `repeat(9, minmax(0, 1fr))` y

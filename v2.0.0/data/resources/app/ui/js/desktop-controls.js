@@ -2010,7 +2010,22 @@
       loadPage(1, false);
     }
 
+    /* La vista previa de TV en vivo del inicio se detiene mientras se usa el
+       Catálogo Completo: comparten conexiones y motor de vídeo. */
+    function stopHomeLivePreview() {
+      try {
+        var previews = document.querySelectorAll("video.live-preview-video");
+        for (var i = 0; i < previews.length; i++) {
+          var preview = previews[i];
+          try { preview.pause(); } catch (_) {}
+          try { preview.removeAttribute("src"); preview.load(); } catch (_) {}
+          preview.classList.remove("is-active");
+        }
+      } catch (_) {}
+    }
+
     function openCatalog(forcedPt) {
+      stopHomeLivePreview();
       modal.classList.add("is-open");
       var targetPt = (typeof forcedPt === "string" && forcedPt) ? forcedPt : detectActiveHomeSection().pt;
       if (targetPt !== state.postType || !grid.children.length) {
@@ -2042,6 +2057,7 @@
     }
 
     function playCatalogItem(contentId, title, poster) {
+      stopHomeLivePreview();
       if (/^sl_/.test(String(contentId || "")) && typeof window.__xuperShowEmbed === "function") {
         closeCatalog();
         var _slShowEmbed = window.__xuperShowEmbed;
