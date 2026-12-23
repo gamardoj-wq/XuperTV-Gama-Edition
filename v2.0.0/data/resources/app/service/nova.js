@@ -167,10 +167,68 @@ function sources(type, tmdbId, opts, cb) {
   });
 }
 
+function probeSource(source, cb) {
+  var headers = Object.assign({
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
+    Referer: BASE + "/",
+    Origin: BASE,
+    "Accept-Encoding": "gzip"
+  }, source.headers || {});
+  var done = false;
+  function finish(err, text) { if (done) return; done = true; cb(err, text); }
+  var req = https.get(source.url, { headers: headers, timeout: 12000 }, function (res) {
+    if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
+      res.resume();
+      return probeSource(Object.assign({}, source, { url: new URL(res.headers.location, source.url).href }), function (err, text) { finish(err, text); });
+    }
+    if (res.statusCode < 200 || res.statusCode >= 300) { res.resume(); return finish(new Error("HTTP " + res.statusCode)); }
+    var chunks = [], size = 0;
+    res.on("data", function (d) {
+      size += d.length;
+      if (size <= 300000) chunks.push(d);
+      if (size > 300000) res.destroy();
+    });
+    res.on("end", function () {
+      var buf = Buffer.concat(chunks);
+      try { if (String(res.headers["content-encoding"] || "") === "gzip") buf = zlib.gunzipSync(buf); } catch (_) {}
+      finish(null, buf.toString("utf8"));
+    });
+    res.on("error", function () { finish(null, Buffer.concat(chunks).toString("utf8")); });
+  });
+  req.on("error", finish);
+  req.on("timeout", function () { try { req.destroy(); } catch (_) {} finish(new Error("tiempo agotado")); });
+}
+
+/* Elige la primera fuente cuyo manifiesto tenga contenido real: Nova a veces
+   devuelve listas vacías (ENDLIST sin segmentos) que hls.js no puede abrir. */
+function bestSource(type, tmdbId, opts, cb) {
+  if (typeof opts === "function") { cb = opts; opts = {}; }
+  sources(type, tmdbId, opts, function (err, data) {
+    if (err) return cb(err);
+    var list = (data && data.sources) || [];
+    var order = list.filter(function (x) { return /hls/i.test(x.type) || /\.m3u8($|[?#])/i.test(x.url); })
+      .concat(list.filter(function (x) { return !(/hls/i.test(x.type) || /\.m3u8($|[?#])/i.test(x.url)); }));
+    var seen = {}, unique = order.filter(function (x) { if (seen[x.url]) return false; seen[x.url] = true; return true; });
+    var i = 0;
+    (function next(lastErr) {
+      if (i >= unique.length) return cb(lastErr || new Error("Nova no tiene fuente reproducible"));
+      var candidate = unique[i++];
+      probeSource(candidate, function (perr, text) {
+        if (perr) return next(perr);
+        var lines = String(text || "").split(/\r?\n/);
+        var hasContent = lines.some(function (l) { return /#EXT-X-STREAM-INF/.test(l) || (l && l[0] !== "#"); });
+        if (!hasContent) return next(new Error("Fuente vacía"));
+        cb(null, { source: candidate, sources: list, subtitles: (data && data.subtitles) || [] });
+      });
+    })();
+  });
+}
+
 module.exports = {
   movies: movies,
   shows: shows,
   search: search,
   showDetail: showDetail,
-  sources: sources
+  sources: sources,
+  bestSource: bestSource
 };

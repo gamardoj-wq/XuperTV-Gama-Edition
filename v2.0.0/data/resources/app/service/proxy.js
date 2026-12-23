@@ -270,6 +270,23 @@ function isCacheFlyHost(e, t) {
     /swzablvpm|kyalbhxgw|m3x8o50te|qnrgmzpcw|faolmbghu/i.test(String(e || ""))
   );
 }
+/* Un agente por nombre de host: Node agrupa los sockets keep-alive por IP y
+   podría reutilizar una conexión TLS abierta con otro SNI (misma IP de CDN),
+   lo que el CDN rechaza con 403 intermitentes. */
+var hostAgents = {};
+function agentForHost(secure, hostname) {
+  var key = (secure ? "s:" : "h:") + String(hostname || "");
+  var ag = hostAgents[key];
+  if (!ag) {
+    ag = secure
+      ? new https.Agent({ keepAlive: !0, maxSockets: 8, maxFreeSockets: 4, keepAliveMsecs: 20e3, rejectUnauthorized: !1 })
+      : new http.Agent({ keepAlive: !0, maxSockets: 8, maxFreeSockets: 4, keepAliveMsecs: 20e3 });
+    hostAgents[key] = ag;
+    var keys = Object.keys(hostAgents);
+    if (keys.length > 120) delete hostAgents[keys[0]];
+  }
+  return ag;
+}
 function mediaRequest(e, t, r, n) {
   var o = urlmod.parse(e.url || ""),
     s = o.hostname,
@@ -300,7 +317,7 @@ function mediaRequest(e, t, r, n) {
   /* Mantener el pool moderado de la ruta directa de 2.2.45: evita crear un
      socket por cada segmento HLS sin almacenar segmentos ni alterar sus
      timestamps. Los reintentos de red siguen bajo control de forward(). */
-  ag || (ag = l ? httpsAgent : httpAgent);
+  ag || (ag = agentForHost(l, s));
   return {
     secure: l,
     options: {
@@ -723,6 +740,19 @@ function forward(e, t, r, n) {
             p();
             return;
           }
+          /* Un 403 puede venir de un socket reutilizado o de una IP mala del
+             CDN: se reintenta una vez con conexión nueva antes de darlo por
+             bueno. Si el token tenía refresco de sesión, ya se intentó arriba. */
+          if (stCode === 403 && !r._fresh403Retry && !t.headersSent) {
+            r._fresh403Retry = true;
+            try { o.resume(); } catch (_) {}
+            p();
+            setTimeout(function () {
+              if (t.finished || t.writableEnded || t.destroyed) return;
+              forward(e, t, Object.assign({}, r, { _freshConn: true, resolvedIp: "" }), n);
+            }, 150);
+            return;
+          }
           /* CDN del proveedor devuelve 503/502/504 esporadicos en segmentos
              concretos (a veces durante varios segundos). Reintentar aquí con
              conexión nueva evita que el reproductor se quede congelado
@@ -995,6 +1025,45 @@ function forward(e, t, r, n) {
       }
     }));
 }
+/* Algunos HLS llegan con URL sin ".m3u8" (p. ej. /?e=token): antes de decidir
+   entre proxy normal y manifiesto virtual de TS, se mira el contenido. */
+function probeIsHls(tok, cb) {
+  var settled = false;
+  function done(value) { if (settled) return; settled = true; cb(!!value); }
+  var u = urlmod.parse(tok.url || "");
+  var secure = "https:" === u.protocol;
+  var headers = Object.assign({}, tok.headers || {});
+  headers.Host = u.host || u.hostname;
+  headers["Accept-Encoding"] = "identity";
+  var req = (secure ? https : http).request({
+    hostname: tok.resolvedIp || u.hostname,
+    host: tok.resolvedIp || u.hostname,
+    servername: u.hostname,
+    rejectUnauthorized: !1,
+    port: u.port || (secure ? 443 : 80),
+    path: u.path,
+    method: "GET",
+    headers: headers,
+    agent: agentForHost(secure, u.hostname),
+    timeout: 8000
+  }, function (res) {
+    if (res.statusCode < 200 || res.statusCode >= 300) { res.resume(); return done(!1); }
+    var text = "";
+    res.on("data", function (d) {
+      if (settled) return;
+      text += d.toString("latin1");
+      if (text.replace(/^\uFEFF/, "").trim().length >= 7) {
+        try { res.destroy(); } catch (_) {}
+        done(/^\uFEFF?#EXTM3U/.test(text.replace(/^\s+/, "")));
+      }
+    });
+    res.on("end", function () { done(/^\uFEFF?#EXTM3U/.test(text.replace(/^\s+/, ""))); });
+    res.on("error", function () { done(!1); });
+  });
+  req.on("error", function () { done(!1); });
+  req.on("timeout", function () { try { req.destroy(); } catch (_) {} done(!1); });
+  req.end();
+}
 function handler(e, t) {
   try {
     e.setTimeout(0);
@@ -1110,9 +1179,14 @@ function handler(e, t) {
       }),
       void t.end("expired")
     );
-  c.isLive || -1 !== c.url.indexOf(".m3u8") || -1 === u.indexOf(".m3u8")
-    ? forward(e, t, c, l)
-    : sendVirtualHls(e, t, l, c);
+  var virtualHls = !(c.isLive || -1 !== c.url.indexOf(".m3u8") || -1 === u.indexOf(".m3u8"));
+  if (!virtualHls) return void forward(e, t, c, l);
+  if (c._isRealHls) return void forward(e, t, c, l);
+  return void probeIsHls(c, function (isHls) {
+    if (t.finished || t.writableEnded) return;
+    if (isHls) { c._isRealHls = !0; forward(e, t, c, l); }
+    else sendVirtualHls(e, t, l, c);
+  });
 }
 function start(e) {
   if (server && port) return e(null, port);

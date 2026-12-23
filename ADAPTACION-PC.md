@@ -828,6 +828,22 @@ Reaplicar los puntos 1 y 2 (el 3 y 4 son configuración de usuario) o conservar 
       **12 en paralelo con 5 s** para no descartar canales lentos (la lista
       curada de SuperXLatino respondía 39/40 con 6 s y solo ~89 % con 3,5 s).
 
+151. **Reproducción de Nova estabilizada**
+    - Reporte del usuario: "matrix no se ve"; 403 intermitentes del CDN de Nova.
+    - Causa principal: el proxy trataba el manifiesto HLS de Nova (URL sin
+      `.m3u8`) como un TS continuo y generaba un manifiesto virtual vacío. Ahora
+      se inspeccionan los primeros bytes y, si es `#EXTM3U`, se sirve como HLS
+      real.
+    - `service/proxy.js`: además, reintento único con conexión nueva ante 403
+      del upstream y agentes HTTP por nombre de host (evita reutilizar una
+      conexión TLS con otro SNI, causa típica de 403 intermitentes).
+    - `service/nova.js`: `bestSource` valida el manifiesto de cada fuente y elige
+      la primera con contenido real; acepta llamarse sin opciones.
+    - `service/index.js`: usa `bestSource` y la búsqueda del catálogo también
+      consulta Nova.
+    - Verificado en real: "The Matrix" en el catálogo → reproduce en el
+      reproductor (readyState 4, 1,5 s a los 3,5 s, sin errores de hls.js).
+
 150. **Catálogo de NovaHD (novahd.cc) integrado**
     - Petición del usuario: ampliar el catálogo según novahd.cc.
     - Se analizó Nova: web SPA (novahd.cc), CDN de embeds (cloudorchestranova.com)
