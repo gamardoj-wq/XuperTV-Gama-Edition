@@ -828,6 +828,14 @@ Reaplicar los puntos 1 y 2 (el 3 y 4 son configuración de usuario) o conservar 
       **12 en paralelo con 5 s** para no descartar canales lentos (la lista
       curada de SuperXLatino respondía 39/40 con 6 s y solo ~89 % con 3,5 s).
 
+153. **Catálogo Completo a 8 columnas**
+    - Petición del usuario: pasar de 6 a 8 columnas.
+    - `ui/css/desktop-patches.css`: rejilla a `repeat(8, minmax(0, 1fr))`,
+      separación de 20 a 14 px y títulos de tarjeta a 13 px con menos relleno.
+    - Verificado en real: 8 columnas computadas, tarjetas de ~186 px y 205
+      tarjetas visibles sin solapes.
+    - Cache-buster: `desktop-patches.css?v=2.0.82-gama`.
+
 152. **Colecciones curadas de Nova en el Catálogo Completo**
     - Petición del usuario: mejorar el catálogo con Nova: anime, joyas ocultas,
       basadas en hechos reales, ciencia ficción, documentales y clásicos.
