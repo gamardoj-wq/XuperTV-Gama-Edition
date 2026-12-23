@@ -828,6 +828,21 @@ Reaplicar los puntos 1 y 2 (el 3 y 4 son configuración de usuario) o conservar 
       **12 en paralelo con 5 s** para no descartar canales lentos (la lista
       curada de SuperXLatino respondía 39/40 con 6 s y solo ~89 % con 3,5 s).
 
+165. **RetroCanal eliminado y revisión de lamovie, Cuevana y SoloLatino**
+    - Petición del usuario: revisar lamovie/Cuevana/SoloLatino, reemplazar las
+      películas de RetroCanal y eliminar ese catálogo.
+    - `service/cuevana-web.js`: se quita RetroCanal (sitio y parser). Se añade
+      un límite de 10 s por sitio para que uno lento no deje sin resultados al
+      resto.
+    - `ui/js/desktop-controls.js` y CSS: se quitan la etiqueta y el filtro
+      RetroCanal.
+    - Revisión de las tres fuentes en la primera página: MovieZone 30, Cuevana
+      30 y SoloLatino 24-26 en cada pestaña; sin errores (Películas 212, Series
+      221, Anime 248 en 1,5-2,1 s).
+    - Verificado: 0 títulos de RetroCanal en el catálogo.
+    - Cache-busters: `desktop-controls.js?v=2.0.43` y
+      `desktop-patches.css?v=2.0.85-gama`.
+
 164. **Fuentes identificadas y filtrables: RetroCanal y PelisPlus**
     - Petición del usuario: mostrar el catálogo de RetroCanal.
     - `service/cuevana-web.js`: cada sitio lleva su nombre de fuente (Cuevana,

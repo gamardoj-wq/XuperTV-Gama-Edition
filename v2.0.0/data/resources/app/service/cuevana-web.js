@@ -37,13 +37,6 @@ var SITES = [
     source: "PelisPlus",
     sections: { movies: "/ultimas-peliculas/", tvshows: "/series/", animes: "/genero/animacion/" },
     parse: parsePpa
-  },
-  {
-    base: "https://retrocanal.net",
-    source: "RetroCanal",
-    sections: { movies: "/category/peliculas/", tvshows: "/category/series/", animes: "/category/anime/" },
-    search: "/?s=",
-    parse: parseRetro
   }
 ];
 
@@ -159,23 +152,6 @@ function parsePpa(html, base) {
   return items;
 }
 
-function parseRetro(html, base) {
-  var items = [];
-  var parts = String(html || "").split(/<div class="pelicula"/);
-  for (var i = 1; i < parts.length; i++) {
-    var chunk = parts[i];
-    var href = (/<a href="([^"]+)"/.exec(chunk) || [])[1] || "";
-    var img = (/<img[^>]+>/.exec(chunk) || [])[0] || "";
-    var poster = (/src="([^"]+)"/.exec(img) || [])[1] || "";
-    var title = decodeEntities((/<h3>([\s\S]*?)<\/h3>/.exec(chunk) || [])[1] || (/title="([^"]*)"/.exec(chunk) || [])[1] || "");
-    var year = (/\b(?:19|20)\d{2}\b/.exec(title) || [])[0] || "-";
-    var kind = /serie|temporada|capítulo|capitulo|episodio/i.test(title) ? "serie" : "movie";
-    var item = makeItem(href, poster, title, year, kind, base);
-    if (item) items.push(item);
-  }
-  return items;
-}
-
 function browse(postType, page, query, cb) {
   if (typeof query === "function") { cb = query; query = ""; }
   page = Math.max(1, Number(page) || 1);
@@ -194,9 +170,19 @@ function browse(postType, page, query, cb) {
     cb(null, { page: page, items: items, hasMore: items.length > 0 });
   }
   SITES.forEach(function (site) {
+    var settled = false;
+    function siteDone(items) {
+      if (settled) return;
+      settled = true;
+      if (clear) clearTimeout(clear);
+      if (items && items.length) collected = collected.concat(items);
+      done();
+    }
+    var clear = setTimeout(function () { siteDone(null); }, 10000);
+    if (clear && clear.unref) clear.unref();
     var target;
     if (q) {
-      if (!site.search) return done();
+      if (!site.search) return siteDone(null);
       target = site.base + site.search + encodeURIComponent(q);
     } else {
       var section = String(site.sections[postType] || site.sections.movies);
@@ -204,21 +190,17 @@ function browse(postType, page, query, cb) {
     }
     var hit = cache[target];
     if (hit && Date.now() - hit.at < CACHE_TTL) {
-      collected = collected.concat(hit.val);
-      return done();
+      return siteDone(hit.val);
     }
     requestText(target, function (err, html) {
-      if (err) firstErr = firstErr || err;
-      else {
-        var items = site.parse(html, site.base);
-        if (site.source) items.forEach(function (x) { x.source = site.source; });
-        if (postType === "tvshows") {
-          items.forEach(function (x) { if (x.kind !== "serie") { x.kind = "serie"; x.type = "teleplay"; } });
-        }
-        cache[target] = { at: Date.now(), val: items };
-        collected = collected.concat(items);
+      if (err) { firstErr = firstErr || err; return siteDone(null); }
+      var items = site.parse(html, site.base);
+      if (site.source) items.forEach(function (x) { x.source = site.source; });
+      if (postType === "tvshows") {
+        items.forEach(function (x) { if (x.kind !== "serie") { x.kind = "serie"; x.type = "teleplay"; } });
       }
-      done();
+      cache[target] = { at: Date.now(), val: items };
+      siteDone(items);
     });
   });
 }
