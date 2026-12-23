@@ -828,6 +828,15 @@ Reaplicar los puntos 1 y 2 (el 3 y 4 son configuración de usuario) o conservar 
       **12 en paralelo con 5 s** para no descartar canales lentos (la lista
       curada de SuperXLatino respondía 39/40 con 6 s y solo ~89 % con 3,5 s).
 
+154. **Nova: revisión de los títulos agregados y aclaración de series**
+    - Revisión pedida por el usuario: "A Little Bit Zombie" reproduce en el
+      reproductor y un episodio de "Game of Thrones" (T1E1) también; 5 de 5
+      películas de la primera página de Nova resuelven.
+    - Al resolver directamente el id de una serie (`nv_show_*`) se caía en el
+      portal Magis ("portal100008 programa no existe"). Ahora responde un error
+      claro indicando que se abra su ficha para elegir episodio.
+    - `service/index.js`.
+
 153. **Catálogo Completo a 8 columnas**
     - Petición del usuario: pasar de 6 a 8 columnas.
     - `ui/css/desktop-patches.css`: rejilla a `repeat(8, minmax(0, 1fr))`,
