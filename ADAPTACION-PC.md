@@ -828,6 +828,13 @@ Reaplicar los puntos 1 y 2 (el 3 y 4 son configuración de usuario) o conservar 
       **12 en paralelo con 5 s** para no descartar canales lentos (la lista
       curada de SuperXLatino respondía 39/40 con 6 s y solo ~89 % con 3,5 s).
 
+166. **Catálogo Completo a 9 columnas**
+    - Petición del usuario: pasar de 8 a 9 columnas.
+    - `ui/css/desktop-patches.css`: rejilla a `repeat(9, minmax(0, 1fr))` y
+      separación de 14 a 12 px.
+    - Verificado en real: 9 columnas computadas y 212 tarjetas sin solapes.
+    - Cache-buster: `desktop-patches.css?v=2.0.86-gama`.
+
 165. **RetroCanal eliminado y revisión de lamovie, Cuevana y SoloLatino**
     - Petición del usuario: revisar lamovie/Cuevana/SoloLatino, reemplazar las
       películas de RetroCanal y eliminar ese catálogo.
