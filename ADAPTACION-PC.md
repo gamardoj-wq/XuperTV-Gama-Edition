@@ -828,6 +828,18 @@ Reaplicar los puntos 1 y 2 (el 3 y 4 son configuración de usuario) o conservar 
       **12 en paralelo con 5 s** para no descartar canales lentos (la lista
       curada de SuperXLatino respondía 39/40 con 6 s y solo ~89 % con 3,5 s).
 
+159. **Cuevana: dominio cuevana.gs (cuevanav.link) con respaldo**
+    - Continuación de las entradas 157-158.
+    - Comprobado: cuevanav.link es solo una portada que enlaza a cuevana.gs, y
+      cuevana.gs sí expone la API del tema (`/wp-api/v1/listing/movies`).
+    - `service/cuevana.js`: el dominio principal pasa a cuevana.gs (pósters y
+      API), con cuevanas3.pro como respaldo automático si falla; las cabeceras
+      Origin/Referer se ajustan al host consultado.
+    - Verificado en real: 30 títulos Cuevana en Películas y resolución de
+      `cv_movies_79450` a HLS por el proxy (2,7 s).
+    - Pendiente: reproducción interna en cuevanafone.lat/cuevana3x.art (su
+      reproductor ofusca los enlaces) y filmin.es/cinecalidad.my.
+
 158. **Scraping de Cuevana ampliado a cuevana3x.art**
     - Continuación de la entrada 157.
     - `service/cuevana-web.js`: se combinan ahora cuevanafone.lat y

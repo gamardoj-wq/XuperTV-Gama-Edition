@@ -16,8 +16,9 @@ var urlmod = require("url");
 var moviezone = null;
 try { moviezone = require("./moviezone"); } catch (e) {}
 
-var BASE_API = "https://cuevanas3.pro/wp-api/v1";
-var UPLOADS_BASE = "https://cuevanas3.pro/wp-content/uploads";
+var BASE_API = "https://cuevana.gs/wp-api/v1";
+var UPLOADS_BASE = "https://cuevana.gs/wp-content/uploads";
+var FALLBACK_HOST = "cuevanas3.pro";
 var USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36";
 var cache = {};
 var CACHE_TTL = 600000;
@@ -29,23 +30,24 @@ function getCache(key) {
 function setCache(key, val) {
   cache[key] = { at: Date.now(), val: val };
 }
-function requestText(target, cb, redirects) {
+function requestTextOnce(target, cb, redirects) {
   redirects = redirects || 0;
   if (redirects > 4) return cb(new Error("demasiadas redirecciones"));
   var parsed = urlmod.parse(target);
   var mod = /^https:/i.test(target) ? https : http;
+  var origin = parsed.protocol + "//" + parsed.host;
   var req = mod.get(target, {
     headers: {
       "User-Agent": USER_AGENT,
       Accept: "application/json,text/html,*/*",
       "Accept-Language": "es-ES,es;q=0.9",
-      Origin: "https://cuevanas3.pro",
-      Referer: "https://cuevanas3.pro/"
+      Origin: origin,
+      Referer: origin + "/"
     }
   }, function (res) {
     if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
       res.resume();
-      return requestText(urlmod.resolve(target, res.headers.location), cb, redirects + 1);
+      return requestTextOnce(urlmod.resolve(target, res.headers.location), cb, redirects + 1);
     }
     if (res.statusCode !== 200) {
       res.resume();
@@ -59,6 +61,16 @@ function requestText(target, cb, redirects) {
   req.setTimeout(30000, function () {
     try { req.destroy(); } catch (_) {}
     cb(new Error("tiempo agotado en Cuevana 3"));
+  });
+}
+/* Si el dominio principal falla (caído o bloqueado), se intenta el otro. */
+function requestText(target, cb, redirects) {
+  requestTextOnce(target, function (err, text) {
+    if (!err) return cb(null, text);
+    var host = (/^https?:\/\/([^\/]+)/.exec(target) || [])[1] || "";
+    if (host === FALLBACK_HOST) return cb(err, text);
+    var alt = target.replace("https://" + host, "https://" + FALLBACK_HOST);
+    requestTextOnce(alt, cb, redirects);
   });
 }
 function requestJson(target, cb) {
