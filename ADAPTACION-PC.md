@@ -828,6 +828,22 @@ Reaplicar los puntos 1 y 2 (el 3 y 4 son configuración de usuario) o conservar 
       **12 en paralelo con 5 s** para no descartar canales lentos (la lista
       curada de SuperXLatino respondía 39/40 con 6 s y solo ~89 % con 3,5 s).
 
+157. **Scraping dedicado de Cuevana y catálogo ampliado**
+    - Petición del usuario: aplicar scraping dedicado a los dominios de Cuevana.
+    - `service/cuevana-web.js` (nuevo): scraping de cuevanafone.lat (sin API
+      pública): secciones paginadas de películas (/nuevas/), series
+      (/ultimas-series/) y anime (/peliculas-anime/), búsqueda por `?s=`, y
+      tarjetas (título, póster, año) con caché de 10 minutos.
+    - `service/index.js`: el Catálogo Completo suma los títulos de Cuevana web
+      en Películas, Series y Anime, sin duplicar títulos ya presentes.
+    - `ui/js/desktop-controls.js`: etiqueta "Cuevana" para esos títulos.
+    - Las fichas abren en el navegador: el reproductor del sitio ofusca los
+      enlaces de vídeo (`data-url="#"` rellenados por JS).
+    - Verificado en real: 24 títulos por pestaña (Vengadores: Doomsday, Dune:
+      Parte tres, El viaje de Chihiro…), búsqueda "dune" con 39 resultados, y
+      cada tarjeta abre su ficha (https://cuevanafone.lat/pelicula/...).
+    - Cache-buster: `desktop-controls.js?v=2.0.40`.
+
 156. **Catálogo de Nova eliminado**
     - Petición del usuario: quitar de Nova las películas, series y anime que se
       habían agregado al catálogo.
