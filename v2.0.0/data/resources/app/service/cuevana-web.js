@@ -21,12 +21,19 @@ var SITES = [
   {
     base: "https://cuevanafone.lat",
     sections: { movies: "/nuevas/", tvshows: "/ultimas-series/", animes: "/peliculas-anime/" },
+    search: "/?s=",
     parse: parseFone
   },
   {
     base: "https://cuevana3x.art",
     sections: { movies: "/nuevas-peliculas", tvshows: "/ultimas-series-h4n1", animes: "/anime-movies" },
+    search: "/?s=",
     parse: parse3x
+  },
+  {
+    base: "https://pelisplusapp.com",
+    sections: { movies: "/ultimas-peliculas/", tvshows: "/series/", animes: "/genero/animacion/" },
+    parse: parsePpa
   }
 ];
 
@@ -125,6 +132,23 @@ function parse3x(html, base) {
   return items;
 }
 
+function parsePpa(html, base) {
+  var items = [];
+  var chunks = String(html || "").split(/(?=<a href=\/(?:pelicula|serie)\/)/);
+  for (var i = 0; i < chunks.length; i++) {
+    var chunk = chunks[i];
+    var head = /^<a href=\/(pelicula|serie)\/([^\s>]+)/.exec(chunk);
+    if (!head) continue;
+    var href = "/" + head[1] + "/" + head[2];
+    var imgTag = (/<img[^>]+>/.exec(chunk) || [])[0] || "";
+    var poster = (/data-src=([^\s>]+)/.exec(imgTag) || [])[1] || (/data-srcset="([^" ]+)/.exec(chunk) || [])[1] || "";
+    var title = decodeEntities((/<h2[^>]*>([\s\S]*?)<\/h2>/.exec(chunk) || [])[1] || "");
+    var item = makeItem(href, poster, title, "-", head[1] === "serie" ? "serie" : "movie", base);
+    if (item) items.push(item);
+  }
+  return items;
+}
+
 function browse(postType, page, query, cb) {
   if (typeof query === "function") { cb = query; query = ""; }
   page = Math.max(1, Number(page) || 1);
@@ -145,7 +169,8 @@ function browse(postType, page, query, cb) {
   SITES.forEach(function (site) {
     var target;
     if (q) {
-      target = site.base + "/?s=" + encodeURIComponent(q);
+      if (!site.search) return done();
+      target = site.base + site.search + encodeURIComponent(q);
     } else {
       var section = String(site.sections[postType] || site.sections.movies);
       target = page > 1 ? site.base + section.replace(/\/$/, "") + "/page/" + page + "/" : site.base + section;

@@ -828,6 +828,18 @@ Reaplicar los puntos 1 y 2 (el 3 y 4 son configuración de usuario) o conservar 
       **12 en paralelo con 5 s** para no descartar canales lentos (la lista
       curada de SuperXLatino respondía 39/40 con 6 s y solo ~89 % con 3,5 s).
 
+162. **Catálogo ampliado con pelisplusapp.com**
+    - Petición del usuario: ampliar con pelisplusapp.com, hbomax.com y
+      thearchive.tv.
+    - `service/cuevana-web.js`: se añade pelisplusapp.com (listados de
+      películas, series y animación) con su propio parser; la búsqueda solo se
+      hace en los sitios que la soportan para no bloquear la respuesta.
+    - hbomax.com y thearchive.tv no se añaden: son servicios de suscripción con
+      DRM (thearchive usa Recurly y reCAPTCHA), sin reproducción posible; solo
+      cabría un enlace externo.
+    - Verificado en real: Películas 37, Series 42 y Anime 66 títulos por página
+      (antes 24/24/43), y búsqueda "dune" con 37 resultados en 5,8 s.
+
 161. **Rescate automático por otra fuente si un título no carga**
     - Reporte del usuario: "Matrix resurrecciones no carga".
     - Comprobado: la fuente de MovieZone para ese título está muerta (el proxy
