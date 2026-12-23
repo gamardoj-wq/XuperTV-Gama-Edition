@@ -828,6 +828,19 @@ Reaplicar los puntos 1 y 2 (el 3 y 4 son configuración de usuario) o conservar 
       **12 en paralelo con 5 s** para no descartar canales lentos (la lista
       curada de SuperXLatino respondía 39/40 con 6 s y solo ~89 % con 3,5 s).
 
+160. **Módulo de metadatos de IMDb (sin clave)**
+    - Petición del usuario: obtener información del catálogo desde IMDb.
+    - `service/imdb.js` (nuevo): busca en el endpoint público de sugerencias
+      de IMDb y devuelve id IMDb, título, año, tipo, póster, reparto y ranking;
+      con año prefiere el resultado más cercano y respeta el orden de IMDb.
+      Caché de 7 días en `<userData>/imdb-cache.json`.
+    - `service/index.js`: operación `imdbApi` (search, enrich).
+    - Verificado en real: "matrix"+1999 → The Matrix (1999) tt0133093;
+      "breaking bad" → Breaking Bad (2008) tt0903747; "avengers doomsday"+2026
+      → Avengers: Doomsday (2026) tt21357150.
+    - Nota: IMDb solo aporta metadatos, no reproducción; los títulos en español
+      pueden no coincidir (IMDb indexa el título original).
+
 159. **Cuevana: dominio cuevana.gs (cuevanav.link) con respaldo**
     - Continuación de las entradas 157-158.
     - Comprobado: cuevanav.link es solo una portada que enlaza a cuevana.gs, y
