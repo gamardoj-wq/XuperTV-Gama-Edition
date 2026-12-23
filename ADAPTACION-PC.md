@@ -828,6 +828,24 @@ Reaplicar los puntos 1 y 2 (el 3 y 4 son configuración de usuario) o conservar 
       **12 en paralelo con 5 s** para no descartar canales lentos (la lista
       curada de SuperXLatino respondía 39/40 con 6 s y solo ~89 % con 3,5 s).
 
+169. **PelisGratisHD integrado (catálogo + reproductor en la app)**
+    - Petición del usuario: empezar por PelisGratisHD/TubePelis, Pelispedia,
+      RepelisHD y RepelisPlus.
+    - De los dominios indicados (.click, .zip, .cv) se eligió
+      pelisgratishd.zip, el único con listados accesibles (.click bloquea
+      /peliculas/ con Cloudflare).
+    - `service/cuevana-web.js`: sitio pelisgratishd.zip (películas, series y
+      anime) con su parser de tarjetas.
+    - `ui/js/desktop-xtream.js`: sus fichas se abren en la vista embebida de la
+      app (su reproductor es JS).
+    - `ui/js/desktop-controls.js` y CSS: etiqueta "PelisGratisHD" y filtro.
+    - Verificado en real: Películas 260 (11 de PelisGratisHD), Series 264 (12),
+      Anime 304 (24), sin títulos de RetroCanal.
+    - Pendiente: Pelispedia, RepelisHD y RepelisPlus necesitan URLs actuales
+      (los dominios probados están caídos o bloqueados).
+    - Cache-busters: `desktop-controls.js?v=2.0.46`,
+      `desktop-xtream.js?v=1.0.18` y `desktop-patches.css?v=2.0.88-gama`.
+
 168. **StreamIMDB integrado (catálogo + reproductor en la app)**
     - De la lista de fuentes del usuario se integró StreamIMDB
       (streamimdb.ru): catálogo de películas y series por scraping HTML y
