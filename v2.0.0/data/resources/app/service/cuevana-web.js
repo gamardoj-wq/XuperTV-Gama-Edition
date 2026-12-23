@@ -34,6 +34,12 @@ var SITES = [
     base: "https://pelisplusapp.com",
     sections: { movies: "/ultimas-peliculas/", tvshows: "/series/", animes: "/genero/animacion/" },
     parse: parsePpa
+  },
+  {
+    base: "https://retrocanal.net",
+    sections: { movies: "/category/peliculas/", tvshows: "/category/series/", animes: "/category/anime/" },
+    search: "/?s=",
+    parse: parseRetro
   }
 ];
 
@@ -96,7 +102,7 @@ function makeItem(href, poster, title, year, kind, base) {
     kind: kind,
     type: kind === "serie" ? "teleplay" : "movie",
     source: "cuevanaweb",
-    externalUrl: base + href
+    externalUrl: /^https?:/i.test(String(href || "")) ? href : base + href
   };
 }
 
@@ -144,6 +150,23 @@ function parsePpa(html, base) {
     var poster = (/data-src=([^\s>]+)/.exec(imgTag) || [])[1] || (/data-srcset="([^" ]+)/.exec(chunk) || [])[1] || "";
     var title = decodeEntities((/<h2[^>]*>([\s\S]*?)<\/h2>/.exec(chunk) || [])[1] || "");
     var item = makeItem(href, poster, title, "-", head[1] === "serie" ? "serie" : "movie", base);
+    if (item) items.push(item);
+  }
+  return items;
+}
+
+function parseRetro(html, base) {
+  var items = [];
+  var parts = String(html || "").split(/<div class="pelicula"/);
+  for (var i = 1; i < parts.length; i++) {
+    var chunk = parts[i];
+    var href = (/<a href="([^"]+)"/.exec(chunk) || [])[1] || "";
+    var img = (/<img[^>]+>/.exec(chunk) || [])[0] || "";
+    var poster = (/src="([^"]+)"/.exec(img) || [])[1] || "";
+    var title = decodeEntities((/<h3>([\s\S]*?)<\/h3>/.exec(chunk) || [])[1] || (/title="([^"]*)"/.exec(chunk) || [])[1] || "");
+    var year = (/\b(?:19|20)\d{2}\b/.exec(title) || [])[0] || "-";
+    var kind = /serie|temporada|capítulo|capitulo|episodio/i.test(title) ? "serie" : "movie";
+    var item = makeItem(href, poster, title, year, kind, base);
     if (item) items.push(item);
   }
   return items;

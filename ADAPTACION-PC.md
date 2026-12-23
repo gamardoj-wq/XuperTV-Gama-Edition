@@ -828,6 +828,16 @@ Reaplicar los puntos 1 y 2 (el 3 y 4 son configuración de usuario) o conservar 
       **12 en paralelo con 5 s** para no descartar canales lentos (la lista
       curada de SuperXLatino respondía 39/40 con 6 s y solo ~89 % con 3,5 s).
 
+163. **Catálogo ampliado con RetroCanal (Filmin descartado)**
+    - Petición del usuario: ampliar con filmin.es/catalogo/tema/accion-80 y
+      retrocanal.net.
+    - `service/cuevana-web.js`: se añade retrocanal.net (películas, series y
+      anime) con su propio parser; los enlaces absolutos se respetan.
+    - Filmin no se añade: sigue respondiendo 403 "Acceso bloqueado" desde Node
+      y es un servicio de suscripción con DRM.
+    - Verificado en real: Películas 73, Series 78 y Anime 102 títulos por
+      página; búsqueda "dune" con 37 resultados en 5,8 s.
+
 162. **Catálogo ampliado con pelisplusapp.com**
     - Petición del usuario: ampliar con pelisplusapp.com, hbomax.com y
       thearchive.tv.
