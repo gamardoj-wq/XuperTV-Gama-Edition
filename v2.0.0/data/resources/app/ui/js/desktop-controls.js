@@ -1927,8 +1927,7 @@
             '</select>' +
             '<select id="dcat-genre" class="dcat-select" aria-label="Género"><option value="">Todos los géneros</option></select>' +
             '<select id="dcat-year" class="dcat-select" aria-label="Año"><option value="">Todos los años</option></select>' +
-            '<select id="dcat-source" class="dcat-select" aria-label="Fuente"><option value="">Todas las fuentes</option><option value="MovieZone">MovieZone</option><option value="Pluto">Pluto</option><option value="Cuevana">Cuevana</option><option value="SoloLatino">SoloLatino</option><option value="PelisPlusHD">PelisPlusHD</option><option value="Animax">Animax</option><option value="TioAnime">TioAnime</option><option value="JKAnime">JKAnime</option><option value="Nova">Nova</option></select>' +
-            '<select id="dcat-collection" class="dcat-select" aria-label="Colección"><option value="">Colecciones Nova</option><option value="anime">Anime</option><option value="joyas">Joyas ocultas</option><option value="hechos">Basadas en hechos reales</option><option value="scifi">Ciencia ficción</option><option value="docs">Documentales</option><option value="clasicos">Clásicos</option></select>' +
+            '<select id="dcat-source" class="dcat-select" aria-label="Fuente"><option value="">Todas las fuentes</option><option value="MovieZone">MovieZone</option><option value="Pluto">Pluto</option><option value="Cuevana">Cuevana</option><option value="SoloLatino">SoloLatino</option><option value="PelisPlusHD">PelisPlusHD</option><option value="Animax">Animax</option><option value="TioAnime">TioAnime</option><option value="JKAnime">JKAnime</option></select>' +
             '<input type="search" id="dcat-search" class="dcat-search" placeholder="Buscar entre 9.800+ títulos…" autocomplete="off">' +
             '<button type="button" id="dcat-close" class="dcat-close" title="Cerrar (Esc)">×</button>' +
           '</div>' +
@@ -1961,7 +1960,6 @@
     var genreEl = document.getElementById("dcat-genre");
     var yearEl = document.getElementById("dcat-year");
     var sourceEl = document.getElementById("dcat-source");
-    var collectionEl = document.getElementById("dcat-collection");
     var searchEl = document.getElementById("dcat-search");
     var prevBtn = document.getElementById("dcat-prev");
     var nextBtn = document.getElementById("dcat-next");
@@ -1974,7 +1972,7 @@
     var epSeasons = document.getElementById("dcat-ep-seasons");
     var epList = document.getElementById("dcat-ep-list");
 
-    var state = { postType: "movies", orderBy: "ID", page: 1, lastPage: 1, total: 0, query: "", genre: "", year: "", source: "", collection: "", loading: false };
+    var state = { postType: "movies", orderBy: "ID", page: 1, lastPage: 1, total: 0, query: "", genre: "", year: "", source: "", loading: false };
     var customPlayerActive = false;
 
     function closeCatalog() {
@@ -2007,8 +2005,6 @@
       state.query = "";
       state.source = "";
       if (sourceEl) sourceEl.value = "";
-      state.collection = "";
-      if (collectionEl) collectionEl.value = "";
       searchEl.value = "";
       epDrawer.classList.remove("is-open");
       loadPage(1, false);
@@ -2283,8 +2279,8 @@
         card.className = "dcat-card";
         var itemId = String(item.id || "");
         card.setAttribute("data-id", itemId);
-        var sourceTag = /^cv_/.test(itemId) || item.source === "cuevana" ? "Cuevana" : (/^pluto_/.test(itemId) || item.source === "pluto" ? "Pluto" : (/^sl_/.test(itemId) || item.source === "sololatino" ? "SoloLatino" : (/^pp_/.test(itemId) || item.source === "pelisplushd" ? "PelisPlusHD" : (/^ax_/.test(itemId) || item.source === "animax" ? "Animax" : (/^au_tio_/.test(itemId) || item.source === "tioanime" ? "TioAnime" : (/^au_jk_/.test(itemId) || item.source === "jkanime" ? "JKAnime" : (/^nv_/.test(itemId) || item.source === "nova" ? "Nova" : (/^mz_/.test(itemId) || item.source === "moviezone" ? "MovieZone" : ""))))))));
-        var sourceClass = sourceTag === "Cuevana" ? "is-cv" : sourceTag === "SoloLatino" ? "is-sl" : sourceTag === "PelisPlusHD" ? "is-pp" : sourceTag === "Animax" ? "is-ax" : sourceTag === "TioAnime" ? "is-tio" : sourceTag === "JKAnime" ? "is-jk" : sourceTag === "Nova" ? "is-nova" : sourceTag === "MovieZone" ? "is-mz" : "is-pl";
+        var sourceTag = /^cv_/.test(itemId) || item.source === "cuevana" ? "Cuevana" : (/^pluto_/.test(itemId) || item.source === "pluto" ? "Pluto" : (/^sl_/.test(itemId) || item.source === "sololatino" ? "SoloLatino" : (/^pp_/.test(itemId) || item.source === "pelisplushd" ? "PelisPlusHD" : (/^ax_/.test(itemId) || item.source === "animax" ? "Animax" : (/^au_tio_/.test(itemId) || item.source === "tioanime" ? "TioAnime" : (/^au_jk_/.test(itemId) || item.source === "jkanime" ? "JKAnime" : (/^mz_/.test(itemId) || item.source === "moviezone" ? "MovieZone" : "")))))));
+        var sourceClass = sourceTag === "Cuevana" ? "is-cv" : sourceTag === "SoloLatino" ? "is-sl" : sourceTag === "PelisPlusHD" ? "is-pp" : sourceTag === "Animax" ? "is-ax" : sourceTag === "TioAnime" ? "is-tio" : sourceTag === "JKAnime" ? "is-jk" : sourceTag === "MovieZone" ? "is-mz" : "is-pl";
         card.setAttribute("data-src", sourceTag || "");
         var posterSrc = item.poster || item.landscape || "assets/original/common/bg_placehoder_vertical.png";
         var prio = (!append && idx < 12) ? ' fetchpriority="high" loading="eager"' : ' loading="lazy"';
@@ -2342,7 +2338,6 @@
         "&year=" + encodeURIComponent(state.year) +
         "&page=" + encodeURIComponent(pageNum) +
         "&perPage=36" +
-        (state.collection ? "&collection=" + encodeURIComponent(state.collection) : "") +
         (state.query ? "&query=" + encodeURIComponent(state.query) : "");
       fetch(svcBase + "/catalogPage?" + qs)
         .then(function (r) { return r.json(); })
@@ -2361,9 +2356,7 @@
           [["cuevanaCount", "Cuevana"], ["plutoCount", "Pluto"], ["sololatinoCount", "SoloLatino"], ["pelisplusCount", "PelisPlusHD"], ["animaxCount", "Animax"], ["tioanimeCount", "TioAnime"], ["jkanimeCount", "JKAnime"]].forEach(function (pair) {
             if (Number(res[pair[0]])) srcParts.push(res[pair[0]] + " " + pair[1]);
           });
-          countEl.textContent = res.collectionLabel
-            ? res.collectionLabel + " · " + state.total + " títulos"
-            : state.total.toLocaleString("es-AR") + " títulos · " + srcParts.length + " fuentes";
+          countEl.textContent = state.total.toLocaleString("es-AR") + " títulos · " + srcParts.length + " fuentes";
           countEl.title = srcParts.join(" · ");
           pageInfoEl.textContent = "Página " + state.page + " de " + state.lastPage;
           applySourceFilter();
@@ -2394,8 +2387,6 @@
       state.query = "";
       state.source = "";
       if (sourceEl) sourceEl.value = "";
-      state.collection = "";
-      if (collectionEl) collectionEl.value = "";
       searchEl.value = "";
       epDrawer.classList.remove("is-open");
       loadPage(1, false);
@@ -2415,12 +2406,6 @@
     sourceEl.addEventListener("change", function () {
       state.source = sourceEl.value || "";
       applySourceFilter();
-    });
-    collectionEl.addEventListener("change", function () {
-      state.collection = collectionEl.value || "";
-      state.source = "";
-      sourceEl.value = "";
-      loadPage(1, false);
     });
     fetch(svcBase + "/catalogApi?op=catalogNav")
       .then(function (r) { return r.json(); })

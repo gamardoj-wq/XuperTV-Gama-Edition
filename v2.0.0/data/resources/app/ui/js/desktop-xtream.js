@@ -1211,10 +1211,6 @@
       });
       return;
     }
-    if (/novahd\.cc/i.test(item.externalUrl)) {
-      showEmbedView(item.externalUrl, item.title || "Nova");
-      return;
-    }
     if (window.xuperDesktopInfo) window.xuperDesktopInfo.openExternalUrl(item.externalUrl);
   }
   window.__xuperOpenExternalItem = openExternalItem;

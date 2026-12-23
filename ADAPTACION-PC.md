@@ -828,6 +828,19 @@ Reaplicar los puntos 1 y 2 (el 3 y 4 son configuración de usuario) o conservar 
       **12 en paralelo con 5 s** para no descartar canales lentos (la lista
       curada de SuperXLatino respondía 39/40 con 6 s y solo ~89 % con 3,5 s).
 
+156. **Catálogo de Nova eliminado**
+    - Petición del usuario: quitar de Nova las películas, series y anime que se
+      habían agregado al catálogo.
+    - `service/index.js`: se quitan la integración de Nova, sus colecciones, la
+      resolución `nv_*` y la operación `novaApi`.
+    - `service/nova.js`: eliminado.
+    - `ui/js/desktop-controls.js` y CSS: se quitan la etiqueta Nova y el
+      selector de colecciones.
+    - `ui/js/desktop-xtream.js`: se quita la apertura de novahd.cc en la vista
+      embebida (la vista embebida y sus mejoras generales se mantienen).
+    - Cache-busters: `desktop-controls.js?v=2.0.39`,
+      `desktop-patches.css?v=2.0.83-gama` y `desktop-xtream.js?v=1.0.16`.
+
 155. **Nova: el aviso "Video unavailable" y apertura dentro de la app**
     - Reporte del usuario: el catálogo de Nova carga pero la pantalla solo
       muestra "Video unavailable here. Watch it free at novahd.cc".
