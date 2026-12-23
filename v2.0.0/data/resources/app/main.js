@@ -626,7 +626,15 @@ else {
         }
         embedView.setBounds(embedBounds(payload && payload.bounds));
         if (typeof embedView.setBackgroundColor === "function") embedView.setBackgroundColor("#000000");
-        embedView.webContents.loadURL(target).catch((err) => log("embed loadURL", err));
+        try {
+          embedView.webContents.setUserAgent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36");
+        } catch (_) {}
+        try {
+          await embedView.webContents.loadURL(target);
+        } catch (err) {
+          log("embed loadURL", err);
+          return { ok: false, error: String(err && err.message || err) };
+        }
         log("embed: abierto " + target);
         return { ok: true };
       });

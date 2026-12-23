@@ -1155,11 +1155,13 @@
       api.openEmbedView({ url: url || "", title: title || "", bounds: b }).then(function (res) {
         if (!res || !res.ok) {
           embedViewActive = false;
-          showNotice(title || "Reproducción externa", "No se pudo abrir el reproductor: " + ((res && res.error) || "error"));
+          try { window.xuperDesktopInfo.openExternalUrl(url); } catch (_) {}
+          showNotice(title || "Reproducción externa", "Se abrió en el navegador: " + ((res && res.error) || "error"));
         }
       }).catch(function (err) {
         embedViewActive = false;
-        showNotice(title || "Reproducción externa", "No se pudo abrir el reproductor: " + (err && err.message || err));
+        try { window.xuperDesktopInfo.openExternalUrl(url); } catch (_) {}
+        showNotice(title || "Reproducción externa", "Se abrió en el navegador: " + (err && err.message || err));
       });
     });
   }
@@ -1207,6 +1209,10 @@
         }
         showEmbed(data.embedUrl, (item.title || "Dorama") + " · " + data.server);
       });
+      return;
+    }
+    if (/novahd\.cc/i.test(item.externalUrl)) {
+      showEmbedView(item.externalUrl, item.title || "Nova");
       return;
     }
     if (window.xuperDesktopInfo) window.xuperDesktopInfo.openExternalUrl(item.externalUrl);

@@ -828,6 +828,24 @@ Reaplicar los puntos 1 y 2 (el 3 y 4 son configuración de usuario) o conservar 
       **12 en paralelo con 5 s** para no descartar canales lentos (la lista
       curada de SuperXLatino respondía 39/40 con 6 s y solo ~89 % con 3,5 s).
 
+155. **Nova: el aviso "Video unavailable" y apertura dentro de la app**
+    - Reporte del usuario: el catálogo de Nova carga pero la pantalla solo
+      muestra "Video unavailable here. Watch it free at novahd.cc".
+    - Comprobado extrayendo un fotograma del segmento HLS: Nova sirve ese
+      vídeo-aviso con el mismo segmento repetido cuando se reproduce fuera de
+      su reproductor (protección anti-embed). No se elude.
+    - `service/nova.js`: cada título lleva `externalUrl` a novahd.cc y
+      `bestSource` detecta el aviso (segmentos idénticos) y rechaza la fuente
+      con un mensaje claro en vez de reproducir el cartel.
+    - `main.js`: la vista embebida usa un User-Agent de Chrome (Cloudflare
+      rechazaba el de Electron) y espera la carga para informar del error.
+    - `ui/js/desktop-xtream.js`: las tarjetas de Nova abren novahd.cc en la
+      vista embebida; si falla, se abre en el navegador del sistema.
+    - Verificado en real: `resolve nv_movie_90118` responde "Nova solo
+      reproduce dentro de su reproductor (novahd.cc)"; novahd.cc carga en la
+      vista embebida ("página cargada").
+    - Cache-buster: `desktop-xtream.js?v=1.0.15`.
+
 154. **Nova: revisión de los títulos agregados y aclaración de series**
     - Revisión pedida por el usuario: "A Little Bit Zombie" reproduce en el
       reproductor y un episodio de "Game of Thrones" (T1E1) también; 5 de 5

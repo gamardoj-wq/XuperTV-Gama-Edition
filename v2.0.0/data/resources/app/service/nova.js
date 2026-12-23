@@ -85,7 +85,8 @@ function normalize(entry, type) {
     kind: isShow ? "serie" : "movie",
     type: isShow ? "teleplay" : "movie",
     source: "nova",
-    tmdbType: isShow ? "show" : "movie"
+    tmdbType: isShow ? "show" : "movie",
+    externalUrl: BASE + "/"
   };
 }
 
@@ -216,8 +217,12 @@ function bestSource(type, tmdbId, opts, cb) {
       probeSource(candidate, function (perr, text) {
         if (perr) return next(perr);
         var lines = String(text || "").split(/\r?\n/);
-        var hasContent = lines.some(function (l) { return /#EXT-X-STREAM-INF/.test(l) || (l && l[0] !== "#"); });
+        var segs = lines.filter(function (l) { return l && l[0] !== "#"; });
+        var hasContent = lines.some(function (l) { return /#EXT-X-STREAM-INF/.test(l); }) || segs.length > 0;
         if (!hasContent) return next(new Error("Fuente vacía"));
+        /* Nova sirve un vídeo-aviso ("Video unavailable here") con el mismo
+           segmento repetido cuando se reproduce fuera de su reproductor. */
+        if (segs.length >= 5 && new Set(segs).size <= 1) return next(new Error("Nova solo reproduce dentro de su reproductor (novahd.cc)"));
         cb(null, { source: candidate, sources: list, subtitles: (data && data.subtitles) || [] });
       });
     })();
