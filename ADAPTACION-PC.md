@@ -828,6 +828,18 @@ Reaplicar los puntos 1 y 2 (el 3 y 4 son configuración de usuario) o conservar 
       **12 en paralelo con 5 s** para no descartar canales lentos (la lista
       curada de SuperXLatino respondía 39/40 con 6 s y solo ~89 % con 3,5 s).
 
+171. **Retirados StreamIMDB, Pelispedia y PelisGratisHD**
+    - Petición del usuario: quitarlos y dejar sus catálogos cubiertos por
+      lamovie.org y sololatino.
+    - `service/cuevana-web.js`: se quitan los tres sitios y sus parsers.
+    - `ui/js/desktop-controls.js`, CSS y `desktop-xtream.js`: se quitan sus
+      etiquetas, filtros y la apertura embebida.
+    - Verificado en real: la primera página ya no muestra títulos de esas
+      fuentes; siguen MovieZone (30), SoloLatino (23-30) y el resto
+      (Películas 219, Series 225, Anime 222).
+    - Cache-busters: `desktop-controls.js?v=2.0.48`,
+      `desktop-xtream.js?v=1.0.20` y `desktop-patches.css?v=2.0.90-gama`.
+
 170. **Pelispedia integrado (catálogo + reproductor en la app)**
     - Continuación de la entrada 169 con https://pelispedia.mov/.
     - `service/cuevana-web.js`: sitio pelispedia.mov (películas, series y anime)

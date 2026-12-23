@@ -37,27 +37,6 @@ var SITES = [
     source: "PelisPlus",
     sections: { movies: "/ultimas-peliculas/", tvshows: "/series/", animes: "/genero/animacion/" },
     parse: parsePpa
-  },
-  {
-    base: "https://streamimdb.ru",
-    source: "StreamIMDB",
-    sections: { movies: "/movies", tvshows: "/tv-shows", animes: "/movies" },
-    search: "/search?q=",
-    pageQuery: "?page=",
-    parse: parseStreamImdb
-  },
-  {
-    base: "https://pelisgratishd.zip",
-    source: "PelisGratisHD",
-    sections: { movies: "/peliculas/", tvshows: "/series/", animes: "/animes/" },
-    parse: parsePghd
-  },
-  {
-    base: "https://pelispedia.mov",
-    source: "Pelispedia",
-    sections: { movies: "/peliculas/", tvshows: "/series/", animes: "/animes/" },
-    pageQuery: "?page=",
-    parse: parsePelisPedia
   }
 ];
 
@@ -168,55 +147,6 @@ function parsePpa(html, base) {
     var poster = (/data-src=([^\s>]+)/.exec(imgTag) || [])[1] || (/data-srcset="([^" ]+)/.exec(chunk) || [])[1] || "";
     var title = decodeEntities((/<h2[^>]*>([\s\S]*?)<\/h2>/.exec(chunk) || [])[1] || "");
     var item = makeItem(href, poster, title, "-", head[1] === "serie" ? "serie" : "movie", base);
-    if (item) items.push(item);
-  }
-  return items;
-}
-
-function parseStreamImdb(html, base) {
-  var items = [];
-  var parts = String(html || "").split(/<div class="cb-card">/);
-  for (var i = 1; i < parts.length; i++) {
-    var chunk = parts[i];
-    var href = (/<a href="([^"]+)"/.exec(chunk) || [])[1] || "";
-    var img = (/<img[^>]+>/.exec(chunk) || [])[0] || "";
-    var poster = (/src="([^"]+)"/.exec(img) || [])[1] || "";
-    var title = decodeEntities((/alt="([^"]*)"/.exec(img) || [])[1] || "");
-    var item = makeItem(href, poster, title, "-", /\/tv\//i.test(href) ? "serie" : "movie", base);
-    if (item) items.push(item);
-  }
-  return items;
-}
-
-function parsePghd(html, base) {
-  var items = [];
-  var parts = String(html || "").split(/<li class="item">/);
-  for (var i = 1; i < parts.length; i++) {
-    var chunk = parts[i];
-    var href = (/<a href="(\/(?:pelicula|serie|anime)\/[^"]+)"/.exec(chunk) || [])[1] || "";
-    var img = (/<img[^>]+>/.exec(chunk) || [])[0] || "";
-    var poster = (/src="([^"]+)"/.exec(img) || [])[1] || "";
-    var alt = decodeEntities((/alt="([^"]*)"/.exec(img) || [])[1] || "");
-    var title = decodeEntities((/title="([^"]*)"/.exec(img) || [])[1] || "").replace(/\s*-\s*Ver online.*$/i, "").trim() || alt;
-    var year = (/\b(?:19|20)\d{2}\b/.exec(alt) || [])[0] || "-";
-    var item = makeItem(href, poster, title, year, /\/serie/i.test(href) ? "serie" : "movie", base);
-    if (item) items.push(item);
-  }
-  return items;
-}
-
-function parsePelisPedia(html, base) {
-  var items = [];
-  var parts = String(html || "").split(/<div class="movie-card/);
-  for (var i = 1; i < parts.length; i++) {
-    var chunk = parts[i];
-    var href = (/<a href="([^"]+)"/.exec(chunk) || [])[1] || "";
-    var img = (/<img[^>]+>/.exec(chunk) || [])[0] || "";
-    var poster = (/src="([^"]+)"/.exec(img) || [])[1] || "";
-    var alt = decodeEntities((/alt="([^"]*)"/.exec(img) || [])[1] || "");
-    var title = decodeEntities((/title="([^"]*)"/.exec(img) || [])[1] || "").replace(/\s*-\s*Ver online.*$/i, "").trim() || alt;
-    var year = (/\b(?:19|20)\d{2}\b/.exec(alt) || [])[0] || "-";
-    var item = makeItem(href, poster, title, year, /\/serie/i.test(href) ? "serie" : "movie", base);
     if (item) items.push(item);
   }
   return items;
