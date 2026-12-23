@@ -154,7 +154,7 @@ function resolveStream(e,r){var _slcid=String((e.payload||{}).contentId||"");if(
     if(cuevanaWeb&&(pt==="movies"||pt==="tvshows"||pt==="animes")){
       pending++;
       var cwSettled=!1;
-      var cwGuard=setTimeout(function(){if(cwSettled)return;cwSettled=!0;finish()},12000);
+      var cwGuard=setTimeout(function(){if(cwSettled)return;cwSettled=!0;finish()},15000);
       if(cwGuard&&cwGuard.unref)cwGuard.unref();
       cuevanaWeb.browse(pt,page,pl.query,function(we,wr){
         if(cwSettled)return;

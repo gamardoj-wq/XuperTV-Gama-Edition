@@ -51,6 +51,13 @@ var SITES = [
     source: "PelisGratisHD",
     sections: { movies: "/peliculas/", tvshows: "/series/", animes: "/animes/" },
     parse: parsePghd
+  },
+  {
+    base: "https://pelispedia.mov",
+    source: "Pelispedia",
+    sections: { movies: "/peliculas/", tvshows: "/series/", animes: "/animes/" },
+    pageQuery: "?page=",
+    parse: parsePelisPedia
   }
 ];
 
@@ -198,6 +205,23 @@ function parsePghd(html, base) {
   return items;
 }
 
+function parsePelisPedia(html, base) {
+  var items = [];
+  var parts = String(html || "").split(/<div class="movie-card/);
+  for (var i = 1; i < parts.length; i++) {
+    var chunk = parts[i];
+    var href = (/<a href="([^"]+)"/.exec(chunk) || [])[1] || "";
+    var img = (/<img[^>]+>/.exec(chunk) || [])[0] || "";
+    var poster = (/src="([^"]+)"/.exec(img) || [])[1] || "";
+    var alt = decodeEntities((/alt="([^"]*)"/.exec(img) || [])[1] || "");
+    var title = decodeEntities((/title="([^"]*)"/.exec(img) || [])[1] || "").replace(/\s*-\s*Ver online.*$/i, "").trim() || alt;
+    var year = (/\b(?:19|20)\d{2}\b/.exec(alt) || [])[0] || "-";
+    var item = makeItem(href, poster, title, year, /\/serie/i.test(href) ? "serie" : "movie", base);
+    if (item) items.push(item);
+  }
+  return items;
+}
+
 function browse(postType, page, query, cb) {
   if (typeof query === "function") { cb = query; query = ""; }
   page = Math.max(1, Number(page) || 1);
@@ -224,7 +248,7 @@ function browse(postType, page, query, cb) {
       if (items && items.length) collected = collected.concat(items);
       done();
     }
-    var clear = setTimeout(function () { siteDone(null); }, 10000);
+    var clear = setTimeout(function () { siteDone(null); }, 12000);
     if (clear && clear.unref) clear.unref();
     var target;
     if (q) {

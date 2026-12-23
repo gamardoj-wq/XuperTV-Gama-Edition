@@ -1219,6 +1219,10 @@
       showEmbedView(item.externalUrl, item.title || "PelisGratisHD");
       return;
     }
+    if (/pelispedia\.mov/i.test(item.externalUrl)) {
+      showEmbedView(item.externalUrl, item.title || "Pelispedia");
+      return;
+    }
     if (window.xuperDesktopInfo) window.xuperDesktopInfo.openExternalUrl(item.externalUrl);
   }
   window.__xuperOpenExternalItem = openExternalItem;

@@ -828,6 +828,18 @@ Reaplicar los puntos 1 y 2 (el 3 y 4 son configuración de usuario) o conservar 
       **12 en paralelo con 5 s** para no descartar canales lentos (la lista
       curada de SuperXLatino respondía 39/40 con 6 s y solo ~89 % con 3,5 s).
 
+170. **Pelispedia integrado (catálogo + reproductor en la app)**
+    - Continuación de la entrada 169 con https://pelispedia.mov/.
+    - `service/cuevana-web.js`: sitio pelispedia.mov (películas, series y anime)
+      con su parser de tarjetas y paginación `?page=`; el límite por sitio sube
+      a 12 s y el del catálogo web a 15 s para no perder fuentes lentas.
+    - `ui/js/desktop-xtream.js`: sus fichas se abren en la vista embebida.
+    - `ui/js/desktop-controls.js` y CSS: etiqueta "Pelispedia" y filtro.
+    - Verificado en real: 11 tarjetas de Pelispedia en la primera página y al
+      pulsar una se abre su ficha dentro de la app.
+    - Cache-busters: `desktop-controls.js?v=2.0.47`,
+      `desktop-xtream.js?v=1.0.19` y `desktop-patches.css?v=2.0.89-gama`.
+
 169. **PelisGratisHD integrado (catálogo + reproductor en la app)**
     - Petición del usuario: empezar por PelisGratisHD/TubePelis, Pelispedia,
       RepelisHD y RepelisPlus.

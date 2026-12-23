@@ -3334,6 +3334,7 @@ body.perf-low-end *::after {
 .dcat-source.is-mz { color: #93c5fd; }
 .dcat-source.is-stream { color: #c4b5fd; }
 .dcat-source.is-pghd { color: #fca5a5; }
+.dcat-source.is-peli { color: #fde68a; }
 
 /* Esqueleto y aparición suave de las portadas del catálogo */
 .dcat-poster-wrap {
