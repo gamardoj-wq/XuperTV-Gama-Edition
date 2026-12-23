@@ -2114,6 +2114,38 @@
       var attempt = 0;
       var playTimer = null;
       var retryScheduled = false;
+      var altTried = false;
+      if (video.__dcatAltTitle !== title) { video.__dcatAltTitle = title; video.__dcatAltChain = 0; }
+      function tryAlternativeSource() {
+        if (altTried || state.postType !== "movies") return false;
+        if (Number(video.__dcatAltChain || 0) >= 2) return false;
+        altTried = true;
+        video.__dcatAltChain = Number(video.__dcatAltChain || 0) + 1;
+        var normalize = function (value) {
+          return String(value || "").toLowerCase().replace(/\b(19|20)\d{2}\b/g, "").replace(/[^a-z0-9áéíóúñ]+/g, " ").trim();
+        };
+        if (statusEl) statusEl.textContent = "Buscando otra fuente para este título…";
+        var queryTitle = String(title || "").replace(/\((?:19|20)\d{2}\)|\b(?:19|20)\d{2}\b/g, "").replace(/\s+/g, " ").trim();
+        fetch(svcBase + "/catalogPage?postType=movies&page=1&perPage=36&query=" + encodeURIComponent(queryTitle))
+          .then(function (r) { return r.json(); })
+          .then(function (res) {
+            if (!customPlayerActive) return;
+            var list = (res && res.items) || [];
+            var alt = null;
+            for (var i = 0; i < list.length; i++) {
+              var x = list[i];
+              if (!x || !x.id || x.id === contentId || x.externalUrl || /^cwx_/i.test(String(x.id))) continue;
+              if (normalize(x.title) !== normalize(title)) continue;
+              alt = x;
+              break;
+            }
+            if (!alt) { if (statusEl) statusEl.textContent = "No hay otra fuente disponible para este título."; return; }
+            if (statusEl) statusEl.textContent = "Probando otra fuente: " + (alt.title || "");
+            playCatalogItem(alt.id, alt.title, alt.poster);
+          })
+          .catch(function () {});
+        return true;
+      }
       function scheduleRetry(message) {
         if (retryScheduled || attempt >= 3 || !customPlayerActive) return;
         retryScheduled = true;
@@ -2156,7 +2188,7 @@
               scheduleRetry(attempt === 1
                 ? "No abrió con el reproductor elegido; probando el modo directo."
                 : "El modo directo no abrió; volviendo al reproductor completo.");
-            } else if (statusEl) {
+            } else if (!tryAlternativeSource() && statusEl) {
               statusEl.textContent = "No se pudo reproducir este título. Prueba otra fuente.";
             }
           };
@@ -2183,7 +2215,7 @@
               scheduleRetry(attempt === 1
                 ? "Está tardando; probando el modo directo."
                 : "El modo directo no abrió; volviendo al reproductor completo.");
-            } else if (statusEl) {
+            } else if (!tryAlternativeSource() && statusEl) {
               statusEl.textContent = "No se pudo abrir el título. Intenta de nuevo.";
             }
           }, attempt >= 3 ? 30000 : 12000);

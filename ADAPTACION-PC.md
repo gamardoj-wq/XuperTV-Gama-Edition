@@ -828,6 +828,19 @@ Reaplicar los puntos 1 y 2 (el 3 y 4 son configuración de usuario) o conservar 
       **12 en paralelo con 5 s** para no descartar canales lentos (la lista
       curada de SuperXLatino respondía 39/40 con 6 s y solo ~89 % con 3,5 s).
 
+161. **Rescate automático por otra fuente si un título no carga**
+    - Reporte del usuario: "Matrix resurrecciones no carga".
+    - Comprobado: la fuente de MovieZone para ese título está muerta (el proxy
+      no resuelve el host: ENOTFOUND → 502), aunque el mismo título existe en
+      PelisPlusHD.
+    - `ui/js/desktop-controls.js`: al fallar los 3 intentos del reproductor en
+      una película, se busca el mismo título (sin el año) en el catálogo y se
+      prueba otra fuente no externa con el título normalizado, como máximo dos
+      rescates encadenados. El estado informa de cada paso.
+    - Verificado en real: Matrix resurrecciones pasó de la fuente caída de
+      MovieZone a PelisPlusHD y abrió su reproductor embebido.
+    - Cache-buster: `desktop-controls.js?v=2.0.41`.
+
 160. **Módulo de metadatos de IMDb (sin clave)**
     - Petición del usuario: obtener información del catálogo desde IMDb.
     - `service/imdb.js` (nuevo): busca en el endpoint público de sugerencias
