@@ -20,23 +20,27 @@ var cache = {};
 var SITES = [
   {
     base: "https://cuevanafone.lat",
+    source: "Cuevana",
     sections: { movies: "/nuevas/", tvshows: "/ultimas-series/", animes: "/peliculas-anime/" },
     search: "/?s=",
     parse: parseFone
   },
   {
     base: "https://cuevana3x.art",
+    source: "Cuevana",
     sections: { movies: "/nuevas-peliculas", tvshows: "/ultimas-series-h4n1", animes: "/anime-movies" },
     search: "/?s=",
     parse: parse3x
   },
   {
     base: "https://pelisplusapp.com",
+    source: "PelisPlus",
     sections: { movies: "/ultimas-peliculas/", tvshows: "/series/", animes: "/genero/animacion/" },
     parse: parsePpa
   },
   {
     base: "https://retrocanal.net",
+    source: "RetroCanal",
     sections: { movies: "/category/peliculas/", tvshows: "/category/series/", animes: "/category/anime/" },
     search: "/?s=",
     parse: parseRetro
@@ -207,6 +211,7 @@ function browse(postType, page, query, cb) {
       if (err) firstErr = firstErr || err;
       else {
         var items = site.parse(html, site.base);
+        if (site.source) items.forEach(function (x) { x.source = site.source; });
         if (postType === "tvshows") {
           items.forEach(function (x) { if (x.kind !== "serie") { x.kind = "serie"; x.type = "teleplay"; } });
         }

@@ -828,6 +828,19 @@ Reaplicar los puntos 1 y 2 (el 3 y 4 son configuración de usuario) o conservar 
       **12 en paralelo con 5 s** para no descartar canales lentos (la lista
       curada de SuperXLatino respondía 39/40 con 6 s y solo ~89 % con 3,5 s).
 
+164. **Fuentes identificadas y filtrables: RetroCanal y PelisPlus**
+    - Petición del usuario: mostrar el catálogo de RetroCanal.
+    - `service/cuevana-web.js`: cada sitio lleva su nombre de fuente (Cuevana,
+      PelisPlus, RetroCanal) y se asigna a sus títulos.
+    - `ui/js/desktop-controls.js`: etiquetas "RetroCanal" y "PelisPlus" y sus
+      opciones en el filtro de fuentes del Catálogo Completo.
+    - `ui/css/desktop-patches.css`: color de la etiqueta RetroCanal.
+    - Verificado en real: en Anime, el filtro RetroCanal deja 36 de 283
+      tarjetas, todas RetroCanal (El Barón Rojo, Super Agente Cobra, Lady
+      Oscar…).
+    - Cache-busters: `desktop-controls.js?v=2.0.42` y
+      `desktop-patches.css?v=2.0.84-gama`.
+
 163. **Catálogo ampliado con RetroCanal (Filmin descartado)**
     - Petición del usuario: ampliar con filmin.es/catalogo/tema/accion-80 y
       retrocanal.net.
