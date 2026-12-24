@@ -828,6 +828,40 @@ Reaplicar los puntos 1 y 2 (el 3 y 4 son configuración de usuario) o conservar 
       **12 en paralelo con 5 s** para no descartar canales lentos (la lista
       curada de SuperXLatino respondía 39/40 con 6 s y solo ~89 % con 3,5 s).
 
+172. **Lista IPTV Nova TV (Syntorq) con token automático en el gestor**
+    - Petición del usuario: verificar la lista M3U
+      `https://syntorq.com/api/nova/channels.m3u` y añadirla al gestor IPTV.
+    - Verificación del servicio: `channels.m3u` sin token responde 403
+      `{"detail":"Acceso denegado"}`; `GET /api/nova/channels-token` exige
+      `device_id` y devuelve `{token, expires_in: 7200}`; con
+      `channels.m3u?token=<token>` responde 200 `audio/x-mpegurl` con **1.089
+      entradas** (`#EXTINF`) que quedan en **1.039 canales únicos** tras
+      deduplicar URLs repetidas.
+    - `service/nova-token.js` (nuevo): reconoce la lista de `syntorq.com`,
+      guarda un identificador de equipo estable en
+      `<userData>/nova-device.json`, pide el token al endpoint
+      `/api/nova/channels-token?device_id=...`, lo cachea hasta antes de
+      caducar (2 h) y permite forzar su renovación.
+    - `service/live-fallback.js`: `fetchTextUrl` pide la M3U con el token
+      vigente y, si el servidor responde 401/403, invalida y reintenta una vez
+      con un token nuevo. Así funcionan las fuentes propias (categorías de TV).
+    - `service/index.js`: el handler `fetchM3u` (Addons M3U y comprobación de
+      listas) aplica el mismo flujo de token y reintento.
+    - Lista añadida al gestor como fuente propia **Nova TV**
+      (`fb_custom_nova_tv_my14i47h`): `customSourcesAdd` la guarda en
+      `custom-sources.json` (usuario y `service/catalog-backup`), aparece como
+      **"★ Nova TV"** en Categorías de TV y en el selector del Gestor de canales
+      IPTV.
+    - Verificado en real (gestor IPTV): el selector muestra **★ Nova TV** y
+      carga **1.039 canales** en 30 por página; primera página: America TV,
+      Telefe, El Trece, Azteca 7, Univision, El Trece [Alt]…; página 2 empieza
+      en Space [Alt]; búsqueda "telefe" devuelve 4 resultados. `fetchM3u`
+      devuelve las 1.089 entradas.
+    - Nota: los 5 canales de "Deportes" del inicio que apuntan al relay propio
+      `/api/nova/sports/*.m3u8` responden 403 "Cliente no autorizado" incluso
+      con token; el resto apunta a CDNs externos del listado.
+    - Sin cambios de UI: no requiere cache-busters.
+
 171. **Retirados StreamIMDB, Pelispedia y PelisGratisHD**
     - Petición del usuario: quitarlos y dejar sus catálogos cubiertos por
       lamovie.org y sololatino.

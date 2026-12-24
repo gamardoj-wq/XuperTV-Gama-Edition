@@ -6,6 +6,7 @@ const https = require("node:https");
 const { URL } = require("node:url");
 const tvplus = require("./tvplus");
 const argentina = require("./tigre-argentina");
+const novaToken = require("./nova-token");
 
 const BUNDLED_BACKUP_DIR = path.join(__dirname, "catalog-backup");
 const USER_BACKUP_DIR = path.join(process.env.XUPER_USERDATA_DIR || __dirname, "catalog-backup");
@@ -200,51 +201,66 @@ function writeDiskBackup(id, channels) {
 const IPTV_CACHE_TTL_MS = 15 * 60 * 1000;
 const iptvCache = new Map();
 
-function fetchTextUrl(rawUrl, hops) {
+function fetchTextUrl(rawUrl, hops, tokenRetry) {
   const left = typeof hops === "number" ? hops : 4;
   return new Promise((resolve, reject) => {
-    let parsed;
-    try {
-      parsed = new URL(rawUrl);
-    } catch (e) {
-      return reject(new Error("URL inválida"));
-    }
-    const mod = parsed.protocol === "https:" ? https : http;
-    const req = mod.request(
-      parsed,
-      {
-        method: "GET",
-        rejectUnauthorized: false,
-        headers: {
-          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
-          "Accept-Encoding": "identity"
-        }
-      },
-      res => {
-        const st = res.statusCode || 0;
-        if (st >= 300 && st < 400 && res.headers.location && left > 0) {
-          res.resume();
-          try {
-            return fetchTextUrl(new URL(res.headers.location, parsed).toString(), left - 1).then(resolve, reject);
-          } catch (e) {
-            return reject(e);
-          }
-        }
-        if (st < 200 || st >= 300) {
-          res.resume();
-          return reject(new Error("HTTP " + st));
-        }
-        const chunks = [];
-        res.on("data", c => chunks.push(c));
-        res.on("end", () => resolve(Buffer.concat(chunks).toString("utf8")));
-        res.on("error", reject);
+    const run = targetUrl => {
+      let parsed;
+      try {
+        parsed = new URL(targetUrl);
+      } catch (e) {
+        return reject(new Error("URL inválida"));
       }
-    );
-    req.on("error", reject);
-    req.setTimeout(10000, () => {
-      req.destroy(new Error("Timeout al descargar lista M3U"));
-    });
-    req.end();
+      const mod = parsed.protocol === "https:" ? https : http;
+      const req = mod.request(
+        parsed,
+        {
+          method: "GET",
+          rejectUnauthorized: false,
+          headers: {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+            "Accept-Encoding": "identity"
+          }
+        },
+        res => {
+          const st = res.statusCode || 0;
+          if (st >= 300 && st < 400 && res.headers.location && left > 0) {
+            res.resume();
+            try {
+              return fetchTextUrl(new URL(res.headers.location, parsed).toString(), left - 1, tokenRetry).then(resolve, reject);
+            } catch (e) {
+              return reject(e);
+            }
+          }
+          if ((st === 401 || st === 403) && novaToken.isNovaList(rawUrl) && !tokenRetry) {
+            res.resume();
+            novaToken.invalidate();
+            return fetchTextUrl(rawUrl, hops, true).then(resolve, reject);
+          }
+          if (st < 200 || st >= 300) {
+            res.resume();
+            return reject(new Error("HTTP " + st));
+          }
+          const chunks = [];
+          res.on("data", c => chunks.push(c));
+          res.on("end", () => resolve(Buffer.concat(chunks).toString("utf8")));
+          res.on("error", reject);
+        }
+      );
+      req.on("error", reject);
+      req.setTimeout(10000, () => {
+        req.destroy(new Error("Timeout al descargar lista M3U"));
+      });
+      req.end();
+    };
+    if (novaToken.isNovaList(rawUrl)) {
+      novaToken.authorizedUrl(rawUrl, { force: !!tokenRetry }, (err, targetUrl) => {
+        if (err) return reject(err);
+        run(targetUrl);
+      });
+    } else {
+      run(rawUrl);
+    }
   });
 }
 

@@ -1,0 +1,12 @@
+{
+  "updatedAt": 1798090240497,
+  "sources": [
+    {
+      "id": "fb_custom_nova_tv_my14i47h",
+      "name": "Nova TV",
+      "url": "https://syntorq.com/api/nova/channels.m3u",
+      "addedAt": 1798090239437,
+      "count": 1039
+    }
+  ]
+}
