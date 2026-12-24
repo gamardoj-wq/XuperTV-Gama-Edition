@@ -828,6 +828,26 @@ Reaplicar los puntos 1 y 2 (el 3 y 4 son configuración de usuario) o conservar 
       **12 en paralelo con 5 s** para no descartar canales lentos (la lista
       curada de SuperXLatino respondía 39/40 con 6 s y solo ~89 % con 3,5 s).
 
+173. **Nova TV agregada al Catálogo IPTV como tarjeta para cargar después**
+    - Petición del usuario: agregar Nova TV al catálogo IPTV para poder
+      cargarla después desde ahí.
+    - `ui/js/app.js`: nueva lista integrada en `ca` con
+      `{id:"nova_tv", name:"Nova TV", url:"https://syntorq.com/api/nova/channels.m3u", count:1039}`
+      y descripción de la lista. Al iniciar, `ua()` la añade a
+      `xuper_m3u_addons` sin eliminar ni modificar las demás listas
+      instaladas; también aparece en la lista de presets de Addons M3U.
+    - `ui/index.html`: cache-buster `js/app.js?v=3.1.192-gama`.
+    - La tarjeta usa `fetchM3u`, que ya aplica el token automático de
+      `service/nova-token.js` y el reintento ante 401/403.
+    - Verificado en real: el Catálogo IPTV muestra **68 listas instaladas**;
+      al buscar "Nova" aparece la tarjeta **Nova TV** (M3U) con la URL de
+      Syntorq y "1,0k canales". Al pulsarla se cargan **1.089 canales** en el
+      menú de canales con el aviso «Nova TV: 1089 canales en el menú de
+      canales»; la lista empieza por America TV, Telefe, El Trece, Azteca 7,
+      Univision…
+    - Con "Comprobar señal: Sí" la tarjeta inicia la comprobación de los 1039
+      canales y se puede cortar con "Cargar ya sin comprobar" (probado).
+
 172. **Lista IPTV Nova TV (Syntorq) con token automático en el gestor**
     - Petición del usuario: verificar la lista M3U
       `https://syntorq.com/api/nova/channels.m3u` y añadirla al gestor IPTV.
