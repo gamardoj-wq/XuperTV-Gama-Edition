@@ -828,6 +828,46 @@ Reaplicar los puntos 1 y 2 (el 3 y 4 son configuración de usuario) o conservar 
       **12 en paralelo con 5 s** para no descartar canales lentos (la lista
       curada de SuperXLatino respondía 39/40 con 6 s y solo ~89 % con 3,5 s).
 
+174. **Favoritos en el Gestor de canales IPTV y carga solo de favoritos en el Catálogo IPTV**
+    - Petición del usuario: en el gestor de canales IPTV mostrar la opción de
+      agregar a favoritos y que, al cargar las listas del Catálogo IPTV, solo
+      se carguen los favoritos.
+    - Los favoritos del gestor son los mismos que los de la TV en vivo:
+      `xuper_local_profile_v1` (`liveFavorites` + `liveFavoriteData`), con
+      `window.__xuper.isFavorite`, `toggleFavorite` y `filterFavorites`.
+    - `ui/js/desktop-iptv-manager.js`: cada fila de canal muestra el botón
+      **☆ Añadir a favoritos** / **★ Favorito**, badge dorado **FAVORITO** y
+      el contador superior suma **· N favoritos**; al pulsarlo se guarda al
+      instante sin recargar la lista. Coincidencia por `channelCode` o URL
+      (compatible con las claves `m3u_N` del catálogo y las `fb_custom_…`
+      de las fuentes propias), sin duplicados.
+    - `ui/css/desktop-patches.css`: estilos `.iptvm-badge.is-fav` y
+      `.iptvm-act.is-fav`.
+    - `ui/js/app.js`: `xpIptvSelect` filtra la lista con
+      `xpFilterFavoriteChannels` antes de comprobar señal, así que solo se
+      comprueban y cargan los favoritos. Si la lista no tiene ninguno, la
+      tarjeta muestra **«Sin canales favoritos en esta lista»** y el estado
+      indica marcarlos con ★ en Gestionar canales IPTV. Textos del catálogo
+      actualizados («Cargar favoritos en el menú de canales», pie explicativo,
+      toast «X: N favoritos cargados…»).
+    - Cache-busters en `ui/index.html`: `desktop-iptv-manager.js?v=1.0.5`,
+      `app.js?v=3.1.193-gama` y `desktop-patches.css?v=2.0.91-gama`.
+    - Verificado en real (CDP): en **★ Nova TV**, búsqueda "Telefe", al pulsar
+      **☆ Añadir a favoritos** pasa a **★ Favorito** con badge **FAVORITO** y
+      contador de 3 → 4 favoritos; se guarda `fb_custom_nova_tv_my14i47h_8`
+      en `liveFavorites/liveFavoriteData` y `__xuper.isFavorite` devuelve
+      `true`; al desmarcarlo vuelve a 3 y al marcarlo de nuevo a 4.
+    - Catálogo IPTV (68 listas): con "Comprobar señal: No", la tarjeta
+      **Nova TV** carga **2 favoritos** de 1.039 canales (Telefe y Multimedios
+      Bajío, ambos reconocidos por URL) y el menú queda solo con esos 2.
+      Con "Comprobar señal: Sí" comprueba únicamente esos 2: responde 1 y
+      avisa «Nova TV: 1 favorito cargado · 1 sin señal ocultado en el menú de
+      canales». Con una lista sin favoritos (España - Canales Nacionales y
+      TDT, 340 canales) muestra «Sin canales favoritos en esta lista» sin
+      tocar los canales cargados.
+    - Perfil de prueba restaurado a sus 3 favoritos originales y
+      `xuper_iptv_check` en `"1"`.
+
 173. **Nova TV agregada al Catálogo IPTV como tarjeta para cargar después**
     - Petición del usuario: agregar Nova TV al catálogo IPTV para poder
       cargarla después desde ahí.

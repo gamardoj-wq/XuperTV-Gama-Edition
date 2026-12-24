@@ -3590,10 +3590,11 @@ body.stv-touch-device .dcat-card { touch-action: manipulation; }
 .iptvm-sub { margin-top: 2px; color: #9ca3af; font-size: 12px; }
 .iptvm-badges { display: flex; gap: 6px; }
 .iptvm-badge { padding: 3px 8px; border-radius: 999px; font: 800 10px "Segoe UI", Arial, sans-serif; letter-spacing: 0.4px; }
+.iptvm-badge.is-fav { background: rgba(250,204,21,0.18); color: #fde68a; }
 .iptvm-badge.is-edited { background: rgba(56,189,248,0.16); color: #7dd3fc; }
 .iptvm-badge.is-hidden { background: rgba(250,204,21,0.16); color: #facc15; }
 .iptvm-badge.is-deleted { background: rgba(239,68,68,0.18); color: #fca5a5; }
-.iptvm-actions { display: flex; gap: 6px; }
+.iptvm-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
 .iptvm-act {
   padding: 7px 12px;
   border-radius: 9px;
@@ -3604,6 +3605,8 @@ body.stv-touch-device .dcat-card { touch-action: manipulation; }
   cursor: pointer;
 }
 .iptvm-act:hover { background: rgba(255,255,255,0.14); }
+.iptvm-act.is-fav { border-color: rgba(250,204,21,0.65); background: rgba(250,204,21,0.16); color: #fde68a; }
+.iptvm-act.is-fav:hover { background: rgba(250,204,21,0.26); }
 .iptvm-act.is-danger { border-color: rgba(239,68,68,0.5); color: #fca5a5; }
 .iptvm-act.is-danger:hover { background: rgba(239,68,68,0.25); }
 .iptvm-foot {

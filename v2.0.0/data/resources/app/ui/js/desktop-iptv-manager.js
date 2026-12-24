@@ -22,6 +22,110 @@
     } catch (_) { return []; }
   }
 
+  /* Favoritos: comparten el perfil de favoritos en vivo de la app
+     (xuper_local_profile_v1). El Catálogo IPTV solo carga favoritos. */
+  var PROFILE_KEY = "xuper_local_profile_v1";
+  function favKey(ch) {
+    return String((ch && (ch.channelCode || ch.streamUrl || ch.id || ch.index || ch.name)) || "");
+  }
+  function readFavProfile() {
+    try {
+      var p = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null");
+      if (p && typeof p === "object") {
+        if (!p.liveFavorites || typeof p.liveFavorites !== "object") p.liveFavorites = {};
+        if (!p.liveFavoriteData || typeof p.liveFavoriteData !== "object") p.liveFavoriteData = {};
+        return p;
+      }
+    } catch (_) {}
+    return { liveFavorites: {}, liveFavoriteData: {} };
+  }
+  function favUrlOf(profile, key) {
+    var d = profile.liveFavoriteData && profile.liveFavoriteData[key];
+    var u = String((d && (d.streamUrl || d.url)) || "");
+    if (!u && /^https?:\/\//i.test(key)) u = key;
+    return u;
+  }
+  function favKeyMatchesChannel(p, key, ch) {
+    if (!key || !p.liveFavorites[key]) return false;
+    var cu = String((ch && (ch.streamUrl || ch.url)) || "").trim();
+    var fu = favUrlOf(p, key);
+    if (fu && cu) return fu === cu;
+    return true;
+  }
+  function isFavoriteFallback(ch) {
+    var p = readFavProfile(), key = favKey(ch);
+    if (favKeyMatchesChannel(p, key, ch)) return true;
+    var url = String((ch && (ch.streamUrl || ch.url)) || "").trim();
+    if (!url) return false;
+    for (var k in p.liveFavorites) {
+      if (Object.prototype.hasOwnProperty.call(p.liveFavorites, k) && p.liveFavorites[k] && (k === url || favUrlOf(p, k) === url)) return true;
+    }
+    return false;
+  }
+  function favoriteSnapshot(ch) {
+    var out = {};
+    ["name", "logo", "group", "category", "streamUrl", "channelCode", "channelNumber", "isAddon", "now", "next", "time", "source", "index"].forEach(function (k) {
+      if (ch && ch[k] !== undefined && ch[k] !== null) out[k] = ch[k];
+    });
+    if (!out.group && out.category) out.group = out.category;
+    if (!out.category && out.group) out.category = out.group;
+    return out;
+  }
+  function toggleFavoriteFallback(ch) {
+    var p = readFavProfile(), key = favKey(ch);
+    var url = String((ch && (ch.streamUrl || ch.url)) || "").trim(), matches = [];
+    for (var k in p.liveFavorites) {
+      if (!Object.prototype.hasOwnProperty.call(p.liveFavorites, k) || !p.liveFavorites[k]) continue;
+      if (k === key) {
+        if (favKeyMatchesChannel(p, k, ch)) matches.push(k);
+      } else if (url && favUrlOf(p, k) === url) {
+        matches.push(k);
+      }
+    }
+    var on;
+    if (matches.length) {
+      matches.forEach(function (m) { delete p.liveFavorites[m]; delete p.liveFavoriteData[m]; });
+      on = false;
+    } else if (key) {
+      p.liveFavorites[key] = true;
+      p.liveFavoriteData[key] = favoriteSnapshot(ch);
+      on = true;
+    } else {
+      on = false;
+    }
+    try { localStorage.setItem(PROFILE_KEY, JSON.stringify(p)); } catch (_) {}
+    if (window.X) {
+      try { window.X.liveFavorites = p.liveFavorites; window.X.liveFavoriteData = p.liveFavoriteData; } catch (_) {}
+    }
+    return on;
+  }
+  function isFavorite(ch) {
+    var api = window.__xuper;
+    if (api && typeof api.isFavorite === "function") {
+      try { return !!api.isFavorite(ch); } catch (_) {}
+    }
+    return isFavoriteFallback(ch);
+  }
+  function toggleFavorite(ch) {
+    var api = window.__xuper;
+    if (api && typeof api.toggleFavorite === "function") {
+      try { return !!api.toggleFavorite(ch); } catch (_) {}
+    }
+    return toggleFavoriteFallback(ch);
+  }
+  function favoriteCount() {
+    var api = window.__xuper;
+    var st = api && api.state;
+    if (st && st.liveFavorites && typeof st.liveFavorites === "object") {
+      var n = 0;
+      for (var k in st.liveFavorites) if (Object.prototype.hasOwnProperty.call(st.liveFavorites, k) && st.liveFavorites[k]) n++;
+      return n;
+    }
+    var p = readFavProfile(), c = 0;
+    for (var k2 in p.liveFavorites) if (Object.prototype.hasOwnProperty.call(p.liveFavorites, k2) && p.liveFavorites[k2]) c++;
+    return c;
+  }
+
   function svc(method, payload) {
     return fetch(SERVICE + "/" + method + "?q=" + encodeURIComponent(JSON.stringify(payload || {})))
       .then(function (r) { return r.json(); });
@@ -126,7 +230,8 @@
       if (!row) return;
       var ch = (state.channels || []).filter(function (x) { return x._key === row.getAttribute("data-key"); })[0] || {};
       var act = btn.getAttribute("data-act");
-      if (act === "edit") openEdit(ch);
+      if (act === "fav") toggleFavoriteRow(ch, row);
+      else if (act === "edit") openEdit(ch);
       else if (act === "hide") openConfirm("hide", ch);
       else if (act === "delete") openConfirm("delete", ch);
       else if (act === "restore") restore(ch);
@@ -269,6 +374,7 @@
         state.total = Number(res.total || 0);
         state.hasMore = !!res.hasMore;
         state.stats = res.stats || null;
+        state._res = res;
         renderRows();
         renderCount(res);
         els.page.textContent = state.filter === "hidden" ? state.total + " en la papelera" : "Página " + state.page + " · " + state.total + " canales";
@@ -287,7 +393,7 @@
       els.count.textContent = (st.hidden || 0) + " ocultos · " + (st.deleted || 0) + " eliminados · " + (st.edited || 0) + " editados";
       return;
     }
-    els.count.textContent = (res.sourceTotal || 0) + " canales en la fuente · " + (st.edited || 0) + " editados · " + (st.hidden || 0) + " ocultos · " + (st.deleted || 0) + " eliminados";
+    els.count.textContent = (res.sourceTotal || 0) + " canales en la fuente · " + (st.edited || 0) + " editados · " + (st.hidden || 0) + " ocultos · " + (st.deleted || 0) + " eliminados · " + favoriteCount() + " favoritos";
   }
 
   function renderRows() {
@@ -297,16 +403,19 @@
     }
     var frag = document.createDocumentFragment();
     state.channels.forEach(function (ch) {
+      ch._fav = isFavorite(ch);
       var row = document.createElement("div");
       row.className = "iptvm-row";
       row.setAttribute("data-key", ch._key || "");
       var badges = "";
+      if (ch._fav) badges += '<span class="iptvm-badge is-fav">FAVORITO</span>';
       if (ch._ov && ch._ov.edited) badges += '<span class="iptvm-badge is-edited">EDITADO</span>';
       if (ch._ov && ch._ov.hidden) badges += '<span class="iptvm-badge is-hidden">OCULTO</span>';
       if (ch._ov && ch._ov.deleted) badges += '<span class="iptvm-badge is-deleted">ELIMINADO</span>';
       var actions = state.filter === "hidden"
         ? '<button type="button" class="iptvm-act" data-act="restore">Restaurar</button>'
-        : '<button type="button" class="iptvm-act" data-act="edit">Editar</button>' +
+        : '<button type="button" class="iptvm-act iptvm-fav' + (ch._fav ? " is-fav" : "") + '" data-act="fav" aria-pressed="' + (ch._fav ? "true" : "false") + '" title="' + (ch._fav ? "Quitar de favoritos" : "Agregar a favoritos") + '">' + (ch._fav ? "★ Favorito" : "☆ Añadir a favoritos") + '</button>' +
+          '<button type="button" class="iptvm-act" data-act="edit">Editar</button>' +
           '<button type="button" class="iptvm-act" data-act="hide">Ocultar</button>' +
           '<button type="button" class="iptvm-act is-danger" data-act="delete">Eliminar</button>';
       row.innerHTML =
@@ -367,6 +476,30 @@
   }
   function restore(ch) {
     svc("iptvRestoreChannel", { key: ch._key }).then(function () { loadPage(state.page); });
+  }
+  function toggleFavoriteRow(ch, row) {
+    var on = toggleFavorite(ch);
+    ch._fav = on;
+    var btn = row.querySelector('[data-act="fav"]');
+    if (btn) {
+      btn.classList.toggle("is-fav", on);
+      btn.textContent = on ? "★ Favorito" : "☆ Añadir a favoritos";
+      btn.title = on ? "Quitar de favoritos" : "Agregar a favoritos";
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+    }
+    var badges = row.querySelector(".iptvm-badges");
+    if (badges) {
+      var badge = badges.querySelector(".iptvm-badge.is-fav");
+      if (on && !badge) {
+        badge = document.createElement("span");
+        badge.className = "iptvm-badge is-fav";
+        badge.textContent = "FAVORITO";
+        badges.appendChild(badge);
+      } else if (!on && badge) {
+        badge.parentNode.removeChild(badge);
+      }
+    }
+    if (state._res) renderCount(state._res);
   }
 
   /* Botón de acceso dentro de Ajustes → Agregar API / M3U. */
