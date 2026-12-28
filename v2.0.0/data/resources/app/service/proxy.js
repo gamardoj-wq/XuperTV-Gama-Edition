@@ -467,7 +467,31 @@ function hlsChildUrl(e, t, r) {
       abs = r;
     }
   }
-  return baseUrl() + "/hls/" + e + "/" + base64Url(abs);
+  /* Xuper/portal firma cada segmento con un t= nuevo en cada refresco del
+     manifiesto: si la URL del hijo cambia, hls.js cree que el mismo numero de
+     secuencia apunta a otro segmento (media sequence mismatch) y corta el
+     directo. La clave pública usa solo el destino estable (u=) y el proxy
+     conserva la última URL firmada real para descargarlo. */
+  var key = abs, directChild = "";
+  try {
+    var cu = urlmod.parse(abs, true), cq = cu.query || {};
+    if (/\/api\/xuper\/hls\/?$/i.test(cu.pathname || "") && cq.u) {
+      cu.search = null;
+      cu.query = { u: cq.u };
+      cu.pathname = cu.pathname || "";
+      key = urlmod.format(cu);
+      /* El CDN de origen (u=) entrega el mismo .ts sin firmar por el portal.
+         Descargar los segmentos directos evita agotar el limite por codigo
+         del portal Xuper y quita un salto de latencia a cada segmento. */
+      if (/^https?:\/\//i.test(String(cq.u))) directChild = String(cq.u);
+    }
+  } catch (_) {}
+  var tok = tokens[e];
+  if (tok && key !== abs) {
+    tok._hlsKids = tok._hlsKids || {};
+    tok._hlsKids[key] = directChild || abs;
+  }
+  return baseUrl() + "/hls/" + e + "/" + base64Url(key);
 }
 /* Algunos proveedores CDN devuelven el mismo manifiesto en vivo con
    #EXT-X-MEDIA-SEQUENCE distinto en cada peticion (el numero retrocede o salta
@@ -479,14 +503,24 @@ function hlsChildUrl(e, t, r) {
 function normalizeHlsMediaSequence(body, tokenId, manifestUrl) {
   var tok = tokenId && tokens[tokenId];
   if (!tok || !body) return body;
-  var lines = String(body).split(/\r?\n/), seqLine = -1, keys = [];
+  var lines = String(body).split(/\r?\n/), seqLine = -1, keys = [], pendingRd = "";
   for (var i = 0; i < lines.length; i++) {
     var s = lines[i].trim();
     if (s.indexOf("#EXT-X-MEDIA-SEQUENCE:") === 0) {
       if (seqLine < 0) seqLine = i;
+    } else if (s.indexOf("#EXT-SEGMENT:") === 0) {
+      /* Xuper/portal anota el segmento real en #EXT-SEGMENT:.../rd=N y las
+         URLs llevan un token t= distinto en cada descarga. Si se usa la URL
+         completa como clave, cada refresco parece un segmento nuevo y la
+         secuencia salta de golpe (el canal se congela). */
+      var rm = /\/rd=(\d+)/.exec(s) || /[?&]rd=(\d+)/.exec(s);
+      if (rm) pendingRd = rm[1];
     } else if (s && s.charAt(0) !== "#") {
       var m = /[?&]rd=(\d+)/.exec(s);
-      keys.push(m ? "rd:" + m[1] : s);
+      if (m) keys.push("rd:" + m[1]);
+      else if (pendingRd) keys.push("rd:" + pendingRd);
+      else keys.push(s);
+      pendingRd = "";
     }
   }
   if (seqLine < 0 || !keys.length) return body;
@@ -606,7 +640,33 @@ function rewriteHlsManifest(e, t, r, is247, isFirst) {
   }
   return n.join("\n");
 }
+var manifestCache = Object.create(null);
 function forward(e, t, r, n) {
+  var mUrl = String((r && r.url) || "");
+  var isManifestReq = /\.m3u8(?:$|[?#])/i.test(mUrl) || !!(r && r.isHls && r._isMasterManifest);
+  if (isManifestReq && mUrl) {
+    var mc = manifestCache[mUrl];
+    if (mc && mc.raw && Date.now() - mc.at < 1500 && !e.__xuperNoManifestCache) {
+      /* Varias instancias (vista previa y reproductor) piden el mismo
+         manifiesto casi a la vez. Compartir la ultima copia durante 1,5 s
+         reduce a la mitad las peticiones al portal y evita su limite. */
+      var firstCached = !r.manifestCount;
+      var bodyCached = rewriteHlsManifest(mc.raw, n, r.url, r.isLive && r.is247, firstCached);
+      r.manifestCount = (r.manifestCount || 0) + 1;
+      var tokCached = tokens[n];
+      if (tokCached && !tokCached._lastManifest) tokCached._lastManifest = mc.raw;
+      try {
+        t.writeHead(200, {
+          "Content-Type": "application/vnd.apple.mpegurl",
+          "Access-Control-Allow-Origin": "*",
+          "Cache-Control": "no-cache, no-store",
+          "Content-Length": Buffer.byteLength(bodyCached),
+        });
+        t.end(bodyCached);
+      } catch (_) {}
+      return;
+    }
+  }
   touchToken(n);
   var o = {};
   (e.headers.range && (o.Range = e.headers.range),
@@ -616,7 +676,7 @@ function forward(e, t, r, n) {
         var a = mediaRequest(r, "HEAD" === e.method ? "HEAD" : "GET", o, s),
           i = a.secure,
           l = a.options;
-        if (e._freshSocketRetry || r._freshConn) l.agent = !1;
+        if (e._freshSocketRetry || r._freshConn || /\.m3u8(?:$|[?#])/i.test(String(r.url || ""))) l.agent = !1;
         if (t.socket)
           try {
             t.socket.setNoDelay(!0);
@@ -816,10 +876,56 @@ function forward(e, t, r, n) {
                 p();
               }),
               void o.on("end", function () {
+                var raw = Buffer.concat(h).toString("utf8");
+                var tokenRef = tokens[n] || r;
+                /* Algunos portales (Xuper/SotoFlix) devuelven 200 con cuerpo
+                   vacio de forma intermitente al refrescar el .m3u8. Reintentar
+                   con conexion nueva y, si aun falla, servir el ultimo manifiesto
+                   valido evita que hls.js reciba un playlist vacio y congele. */
+                if (!/#EXTM3U/i.test(raw)) {
+                  var emptyTries = Number(r._emptyManifestRetries) || 0;
+                  var globalCached = manifestCache[r.url] && manifestCache[r.url].raw;
+                  var hasLast = !!(tokenRef && /#EXTM3U/i.test(String(tokenRef._lastManifest || ""))) || /#EXTM3U/i.test(String(globalCached || ""));
+                  if (!hasLast && emptyTries < 2 && !t.headersSent && !t.writableEnded && !t.destroyed) {
+                    p();
+                    var retryManifest = Object.assign({}, r, {
+                      _emptyManifestRetries: emptyTries + 1,
+                      _freshConn: true,
+                      resolvedIp: "",
+                    });
+                    setTimeout(function () {
+                      if (!t.finished && !t.writableEnded && !t.destroyed)
+                        forward(e, t, retryManifest, n);
+                    }, 450 + emptyTries * 500);
+                    return;
+                  }
+                  if (tokenRef && /#EXTM3U/i.test(String(tokenRef._lastManifest || ""))) raw = tokenRef._lastManifest;
+                  else if (/#EXTM3U/i.test(String(globalCached || ""))) raw = globalCached;
+                }
+                if (!/#EXTM3U/i.test(raw)) {
+                  try {
+                    t.writeHead(502, {
+                      "Content-Type": "text/plain; charset=utf-8",
+                      "Access-Control-Allow-Origin": "*",
+                      "Cache-Control": "no-store",
+                    });
+                    t.end("manifest no disponible");
+                  } catch (_) {}
+                  return;
+                }
+                tokenRef._lastManifest = raw;
+                if (r.url) {
+                  manifestCache[r.url] = { at: Date.now(), raw: raw };
+                  var mkeys = Object.keys(manifestCache);
+                  if (mkeys.length > 60) {
+                    mkeys.sort(function (a, b) { return manifestCache[a].at - manifestCache[b].at; });
+                    for (var mi = 0; mi < mkeys.length - 40; mi++) delete manifestCache[mkeys[mi]];
+                  }
+                }
                 var isFirst = !r.manifestCount;
                 r.manifestCount = (r.manifestCount || 0) + 1;
                 var e = rewriteHlsManifest(
-                  Buffer.concat(h).toString("utf8"),
+                  raw,
                   n,
                   r.url,
                   r.isLive && r.is247,
@@ -1120,7 +1226,8 @@ function handler(e, t) {
         }),
         void t.end("expired")
       );
-    var a = fromBase64Url(o[2]);
+    var aKey = fromBase64Url(o[2]);
+    var a = (s._hlsKids && s._hlsKids[aKey]) || aKey;
     if (!/^https?:\/\//i.test(a))
       return (
         t.writeHead(400, {

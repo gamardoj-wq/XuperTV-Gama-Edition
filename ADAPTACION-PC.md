@@ -828,6 +828,67 @@ Reaplicar los puntos 1 y 2 (el 3 y 4 son configuración de usuario) o conservar 
       **12 en paralelo con 5 s** para no descartar canales lentos (la lista
       curada de SuperXLatino respondía 39/40 con 6 s y solo ~89 % con 3,5 s).
 
+177. **Corregidos los congelamientos de los canales de SotoFlix (revisión profunda)**
+    - Reporte del usuario: los canales cargados de la lista de SotoFlix se
+      congelaban mucho. Se reprodujo con depuración CDP/red y se encontraron
+      cinco causas encadenadas:
+    - **1) P2/H.264 roto por el worker de mpegts**: con el códec H.264
+      activo, `desktop-media.js` carga `/liveTs` con `mpegts.js` y
+      `enableWorker: true`; las XHR del worker salen sin el token local
+      `X-Xuper-Token`, el servicio respondía **403** y el reproductor repetía
+      «Se cortó la señal del canal. Reintentando…» hasta caer a HLS directo
+      (~15 s de espera por canal). Se desactiva el worker solo para
+      `/liveTs` (`enableWorker: !alreadyTranscoded`): la petición pasa a la
+      ventana principal y `desktop-local-auth.js` añade el token.
+    - **2) Secuencia y URL de segmentos Xuper cambiantes**: `portal.sotoff.me`
+      devuelve en cada refresco 6 segmentos con
+      `#EXT-X-MEDIA-SEQUENCE` saltando +6 y URLs firmadas con `t=` nuevo.
+      `normalizeHlsMediaSequence` de `proxy.js` buscaba `rd=` en la URL del
+      segmento, pero `rd=N` está en la línea `#EXT-SEGMENT:.../rd=N`; al no
+      encontrarlo usaba la URL completa (con `t=` cambiante) como clave, la
+      secuencia saltaba, HLS.js saltaba fuera del búfer y se congelaba. Ahora
+      se extrae `rd` de `#EXT-SEGMENT` para numerar cada segmento una sola vez.
+    - **3) `media sequence mismatch` por URLs distintas del mismo segmento**:
+      aunque la secuencia ya era estable, cada refresco firmaba el mismo
+      segmento con otro `t=` y `hlsChildUrl` generaba una URL de proxy
+      distinta; HLS.js comparaba las URLs solapadas, lanzaba
+      `levelParsingError` («media sequence mismatch») y cortaba el directo.
+      Ahora la clave pública del hijo en `/hls/<token>/...` usa solo el destino
+      estable `u=` de `/api/xuper/hls` y el proxy guarda en `tok._hlsKids` la
+      última URL real firmada.
+    - **4) Límite del portal y segmentos directos del CDN**: el portal
+      `portal.sotoff.me` devuelve 200 vacío o se cuelga al pedirle demasiados
+      manifiestos/segmentos por `code`; los `.ts` reales de `u=`
+      (`ccbab.faolmbghu.com/...`) responden 200 `video/mp2t` directos sin
+      portal. `proxy.js` ahora mapea cada segmento Xuper a esa URL directa,
+      usa conexión nueva (`agent:false`) para todos los `.m3u8`, cachea el
+      último manifiesto válido por token y en un `manifestCache` por URL de
+      1,5 s (compartido entre vista previa y reproductor para no duplicar
+      peticiones), reintenta sin abusar si llega vacío y devuelve 502 en vez
+      de un 200 vacío si no hay copia válida.
+    - **5) Carrera de `abortMedia` al iniciar/reanudar**: `ns(false)` de
+      `app.js` abortaba todos los streams activos del proxy
+      (`proxy.killActiveStreams`) cuando no había token previo, pudiendo
+      matar el manifiesto recién pedido; al reconectar el mismo canal con el
+      mismo token en caché (120 s) también podía abortar su propia conexión.
+      `service/index.js` ya no hace `killActiveStreams` en `abortMedia` sin
+      token (solo `relay.stop()`), y `app.js` pasa la URL siguiente a `ns` y
+      omite el abort si el token es el mismo.
+    - Cache-busters en `ui/index.html`: `desktop-media.js?v=2.0.26` y
+      `app.js?v=3.1.196-gama`.
+    - Verificado en real (CDP): **directo (Auto/P1)** «GH VIP S9 HD» (portal
+      Xuper) 22 s sin cortes (1280×720, 550 fotogramas, sin stalls, búfer
+      hasta 49,9 s) y **SotoFlix Cine y Series** «NETFLIX HD» 55 s estable
+      (1920×1080 30 fps, sin stalls, búfer avanzando). **P2/H.264**
+      «NETFLIX HD» 30 s estable (1920×1080 30 fps, 0 drops, 0 stalls, sin
+      403) y «GH VIP S9 HD» 19 s estable (1280×720, 0 stalls).
+    - Nota: «Caracol | CO» y «ART MOSALSALAT 1» devuelven geo-bloqueo/403 del
+      proveedor desde esta IP (canales no disponibles, no es congelamiento).
+      El código GEN usado en las pruebas intensas quedó temporalmente limitado
+      por el portal; el resto de canales y el refresco normal de 5 s funcionan.
+    - Perfil de usuario restaurado (84 favoritos), `xuper_iptv_check` en `"1"`
+      y preferencia de reproducción del usuario en H.264.
+
 176. **SotoFlix TV en vivo carga la lista completa (corregido «solo carga un canal»)**
     - Reporte del usuario: la tarjeta «SotoFlix TV en vivo» del Catálogo IPTV
       solo cargaba un canal.

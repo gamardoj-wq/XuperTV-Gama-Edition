@@ -551,7 +551,10 @@
         isLive: tsIsLive,
         url: url
       }, {
-        enableWorker: true,
+        /* El worker de mpegts hace sus XHR fuera de la ventana y no recibe el
+           token local de desktop-local-auth; /liveTs respondía 403 y el canal
+           se quedaba reintentando. Sin worker la petición sale con el token. */
+        enableWorker: !alreadyTranscoded,
         enableStashBuffer: true,
         stashInitialSize: tsIsLive ? 512 : 1024,
         lazyLoad: !tsIsLive,
