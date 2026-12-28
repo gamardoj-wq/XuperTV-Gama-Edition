@@ -828,6 +828,34 @@ Reaplicar los puntos 1 y 2 (el 3 y 4 son configuración de usuario) o conservar 
       **12 en paralelo con 5 s** para no descartar canales lentos (la lista
       curada de SuperXLatino respondía 39/40 con 6 s y solo ~89 % con 3,5 s).
 
+175. **Listas de SotoFlix cargadas desde `SotoFlix-\estable-v2\catalogo`**
+    - Petición del usuario: cargar en las listas de canales el catálogo
+      extraído en `C:\laragon\www\SotoFlix-\estable-v2\catalogo`.
+    - Se copiaron las dos listas M3U a `service/m3u-curadas/` sin tocar la
+      carpeta original: `sotoflix-tv-en-vivo.m3u` (2.541 canales, 83 grupos)
+      y `sotoflix-cine-y-series.m3u` (136 canales de Cine y Series; la
+      «curada» es idéntica a la original).
+    - `ui/js/app.js`: dos presets nuevos en `ca` con URL local
+      `http://127.0.0.1:8915/m3u/sotoflix-tv-en-vivo.m3u` y
+      `.../sotoflix-cine-y-series.m3u` (ids `sotoflix_tv` y
+      `sotoflix_cine_series`), que `ua()` añade a `xuper_m3u_addons`.
+    - `ui/index.html`: cache-buster `js/app.js?v=3.1.194-gama`.
+    - Añadidas también como fuentes propias en TV/gestor mediante
+      `customSourcesAdd`: **★ SotoFlix TV en vivo**
+      (`fb_custom_sotoflix_tv_en_vivo_my7mzo3a`, 2.541 canales) y
+      **★ SotoFlix Cine y Series**
+      (`fb_custom_sotoflix_cine_y_seri_my7mzo63`, 136 canales). Quedan en
+      `%APPDATA%\Super TV\custom-sources.json`,
+      `service/catalog-backup/custom-sources.json` y sus respaldos de
+      canales en `%APPDATA%\Super TV\catalog-backup`.
+    - Verificado en real (CDP): el Catálogo IPTV pasa a **70 listas
+      instaladas**; al buscar "Soto" aparecen las tarjetas **SotoFlix TV en
+      vivo** (2,5k canales) y **SotoFlix Cine y Series** (136 canales). En
+      el Gestor de canales IPTV el selector muestra **★ SotoFlix TV en
+      vivo** con 2.541 canales (empieza por GEN, WIN Sports COL HD…) y
+      **★ SotoFlix Cine y Series** con 136 canales (NETFLIX HD, Cinemax HD,
+      Warner HD, Warner HD+, HBO HD+…).
+
 174. **Favoritos en el Gestor de canales IPTV y carga solo de favoritos en el Catálogo IPTV**
     - Petición del usuario: en el gestor de canales IPTV mostrar la opción de
       agregar a favoritos y que, al cargar las listas del Catálogo IPTV, solo

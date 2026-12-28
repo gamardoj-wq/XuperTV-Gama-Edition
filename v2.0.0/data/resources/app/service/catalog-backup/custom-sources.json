@@ -1,6 +1,20 @@
 {
-  "updatedAt": 1798090240497,
+  "updatedAt": 1798484088610,
   "sources": [
+    {
+      "id": "fb_custom_sotoflix_cine_y_seri_my7mzo63",
+      "name": "SotoFlix Cine y Series",
+      "url": "http://127.0.0.1:8915/m3u/sotoflix-cine-y-series.m3u",
+      "addedAt": 1798484088603,
+      "count": 136
+    },
+    {
+      "id": "fb_custom_sotoflix_tv_en_vivo_my7mzo3a",
+      "name": "SotoFlix TV en vivo",
+      "url": "http://127.0.0.1:8915/m3u/sotoflix-tv-en-vivo.m3u",
+      "addedAt": 1798484088502,
+      "count": 2541
+    },
     {
       "id": "fb_custom_nova_tv_my14i47h",
       "name": "Nova TV",

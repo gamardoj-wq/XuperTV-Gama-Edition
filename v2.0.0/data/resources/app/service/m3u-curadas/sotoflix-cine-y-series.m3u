@@ -1,0 +1,273 @@
+#EXTM3U
+#EXTINF:-1 tvg-id="xu_live_cyx_7748717626386099353222253417" tvg-logo="https://udskgr.zzux45id.xyz/public/images/b656fbec-8d74-4f3d-adf8-97f11e264a71.png" group-title="Cine y Series",NETFLIX HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_7748717626386099353222253417&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx-Cinemax" tvg-logo="https://udskgr.zzux45id.xyz/public/images/8b8f64be-ae52-4d7d-a984-8144ca0ad899.png" group-title="Cine y Series",Cinemax HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx-Cinemax&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx-WarnerHDChile" tvg-logo="https://udskgr.zzux45id.xyz/public/images/5f611411-f6c5-4d1a-aa10-b2d439ff51bd.png" group-title="Cine y Series",Warner HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx-WarnerHDChile&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx-WarnerHD+" tvg-logo="https://udskgr.zzux45id.xyz/public/images/fa0a9dea-dc09-4d7b-a742-3b41b2300993.png" group-title="Cine y Series",Warner HD+
+https://portal.sotoff.me/api/xuper/live-play?code=cyx-WarnerHD%2B&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx-HBOHD+" tvg-logo="https://udskgr.zzux45id.xyz/public/images/353642b1-cfd5-418d-bbc8-c9f2aebbc2a9.png" group-title="Cine y Series",HBO HD+
+https://portal.sotoff.me/api/xuper/live-play?code=cyx-HBOHD%2B&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx-MaxPrimeHD" tvg-logo="https://udskgr.zzux45id.xyz/public/images/9ebcc039-78db-402b-a9b7-f7a1805c0700.png" group-title="Cine y Series",HBO XTREME HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx-MaxPrimeHD&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_9F739A9C765ABE94FD1598" tvg-logo="https://udskgr.zzux45id.xyz/public/images/9a0c37a7-604b-46a5-8cc7-329d545f6fab.png" group-title="Cine y Series",HBO FAMILY HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_9F739A9C765ABE94FD1598&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx-HBOFamilyHD" tvg-logo="https://udskgr.zzux45id.xyz/public/images/1c677722-09ee-40e1-8923-ccdf416653aa.png" group-title="Cine y Series",HBO FAMILY FHD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx-HBOFamilyHD&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_4317064644257273306832265374" tvg-logo="https://udskgr.zzux45id.xyz/public/images/95243a0d-2e4a-4078-b4c3-c32d8b7347fa.png" group-title="Cine y Series",PARAMOUNT+ HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_4317064644257273306832265374&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx-CinecanalHDCentral" tvg-logo="https://udskgr.zzux45id.xyz/public/images/9976d13d-a69f-42e5-868f-9eb180b45864.png" group-title="Cine y Series",CINECANAL HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx-CinecanalHDCentral&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx-HBOPlusHD" tvg-logo="https://udskgr.zzux45id.xyz/public/images/2e36d0d1-93e6-4848-a3ff-37082fb1664a.png" group-title="Cine y Series",HBO PLUS HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx-HBOPlusHD&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx-A&EHD" tvg-logo="https://udskgr.zzux45id.xyz/public/images/75103cc9-d959-4f63-9c2e-1a3ccf9c1181.png" group-title="Cine y Series",A&E HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx-A%26EHD&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_B9578256ADE68611A42" tvg-logo="https://udskgr.zzux45id.xyz/public/images/ccb6c145-3d01-48b5-bcca-7760e7d0f851.png" group-title="Cine y Series",A&E FHD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_B9578256ADE68611A42&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx-GoldenHD" tvg-logo="https://udskgr.zzux45id.xyz/public/images/069659fb-41f6-4392-8531-42c06df57bc9.png" group-title="Cine y Series",GOLDEN HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx-GoldenHD&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx-AMC" tvg-logo="https://udskgr.zzux45id.xyz/public/images/72290059-19be-43c4-880b-2927aa082ec1.png" group-title="Cine y Series",AMC HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx-AMC&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx-FoxHD" tvg-logo="https://udskgr.zzux45id.xyz/public/images/2ca926e8-5a9d-4467-b479-03df306c213e.png" group-title="Cine y Series",ST☆R HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx-FoxHD&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx-FoxHD+" tvg-logo="https://udskgr.zzux45id.xyz/public/images/0218a2a4-ef1f-4ed0-913a-e64321c3753e.png" group-title="Cine y Series",ST☆R HD+
+https://portal.sotoff.me/api/xuper/live-play?code=cyx-FoxHD%2B&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx-FoxHD_Central" tvg-logo="https://udskgr.zzux45id.xyz/public/images/90199a0d-1749-4e5d-8c78-626b5fa48286.png" group-title="Cine y Series",ST☆R Central HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx-FoxHD_Central&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_F14CD27B106AB5ED69CC" tvg-logo="https://udskgr.zzux45id.xyz/public/images/e41b61ce-2120-42d3-9a16-bfc7f25556b8.png" group-title="Cine y Series",ST☆R Central FHD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_F14CD27B106AB5ED69CC&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx-FXHDCentral" tvg-logo="https://udskgr.zzux45id.xyz/public/images/de7ef10a-7564-4665-8041-488e25aa0142.png" group-title="Cine y Series",FX Central HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx-FXHDCentral&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx-HBOHD" tvg-logo="https://udskgr.zzux45id.xyz/public/images/3eb71311-ba22-4b69-8b6c-84693ea05f0d.png" group-title="Cine y Series",HBO HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx-HBOHD&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx-GoldenPremier" tvg-logo="https://udskgr.zzux45id.xyz/public/images/f8b9925e-52b9-4941-a4bd-d874ad2ea2b4.png" group-title="Cine y Series",GOLDEN PREMIER HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx-GoldenPremier&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx-MAXUPHD" tvg-logo="https://udskgr.zzux45id.xyz/public/images/b5fa486a-3ca3-4de4-9bee-e393d2bb6166.png" group-title="Cine y Series",HBO POP HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx-MAXUPHD&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx-TNTSeries_Central" tvg-logo="https://udskgr.zzux45id.xyz/public/images/53e440a5-e67b-4733-8f38-f9518e6a56bd.png" group-title="Cine y Series",TNT SERIES MX HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx-TNTSeries_Central&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx-SonyHDCentral" tvg-logo="https://udskgr.zzux45id.xyz/public/images/984b3474-146e-47ce-89b3-f4595c66aae3.png" group-title="Cine y Series",Sony Central HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx-SonyHDCentral&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx-HBOSignature" tvg-logo="https://udskgr.zzux45id.xyz/public/images/2c9e6c88-4db2-431f-b968-8968c13a7ab5.png" group-title="Cine y Series",HBO Signature HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx-HBOSignature&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx-StudioUniversalHD" tvg-logo="https://udskgr.zzux45id.xyz/public/images/ef6bb6cb-bdff-4e26-bbc7-85592bccba93.png" group-title="Cine y Series",STUDIO UNIVERSAL HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx-StudioUniversalHD&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_539476278861025317" tvg-logo="https://udskgr.zzux45id.xyz/public/images/5a97fb5f-1c2a-4c33-899c-f54a57e88aba.png" group-title="Cine y Series",STUDIO UNIVERSAL HD+
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_539476278861025317&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_4D9237EABD34CE44B61FF" tvg-logo="https://udskgr.zzux45id.xyz/public/images/aab33cc2-998d-4bbc-9c75-1fa313f86199.png" group-title="Cine y Series",STUDIO UNIVERSAL FHD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_4D9237EABD34CE44B61FF&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx-DePelicula" tvg-logo="https://udskgr.zzux45id.xyz/public/images/ed6282ba-382f-4bf9-a5b4-db9e9c5d9a1e.png" group-title="Cine y Series",De Pelicula HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx-DePelicula&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx-MCHD" tvg-logo="https://udskgr.zzux45id.xyz/public/images/a2bbda21-ef91-4dc7-bfd6-ecba9b82d36f.png" group-title="Cine y Series",MC HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx-MCHD&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_MovistarDramaHD☆" tvg-logo="https://udskgr.zzux45id.xyz/public/images/8e586200-af42-4d62-ab71-319aa888793f.png" group-title="Cine y Series",MOVISTAR DRAMA HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_MovistarDramaHD%E2%98%86&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_226739185060689882030924" tvg-logo="https://udskgr.zzux45id.xyz/public/images/345c3734-b1fa-48f9-8e92-acfe2ea4a6d2.png" group-title="Cine y Series",Antares TV
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_226739185060689882030924&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx-E!HD" tvg-logo="https://udskgr.zzux45id.xyz/public/images/53d66d40-5140-4855-a948-4fb4e35b316a.png" group-title="Cine y Series",E! HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx-E%21HD&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx-A3SSERIESHD" tvg-logo="https://udskgr.zzux45id.xyz/public/images/7584a645-05a4-4d93-86ba-1e4a2b6143be.png" group-title="Cine y Series",A3S Series HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx-A3SSERIESHD&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_8453670634153429734203685378" tvg-logo="https://udskgr.zzux45id.xyz/public/images/21965427-9764-4998-9238-841d8ee0f911.png" group-title="Cine y Series",Sony Movies HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_8453670634153429734203685378&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx-GoldenMultiplexHD" tvg-logo="https://udskgr.zzux45id.xyz/public/images/f2ac9b17-f942-4b98-bef0-76dbd6e9553f.png" group-title="Cine y Series",GOLDEN PLUS MX HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx-GoldenMultiplexHD&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx-DiscoveryKidsHD" tvg-logo="https://udskgr.zzux45id.xyz/public/images/df69f11f-1450-40a0-bf99-5bec464f7bd9.png" group-title="Cine y Series",Discovery Kids HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx-DiscoveryKidsHD&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx-SonyHD" tvg-logo="https://udskgr.zzux45id.xyz/public/images/567d2112-82ea-4278-a57f-1e45d0168dbd.png" group-title="Cine y Series",Sony HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx-SonyHD&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx-ComedyCentralHDCentral" tvg-logo="https://udskgr.zzux45id.xyz/public/images/4271630f-c766-495a-a494-324ae792c9ef.png" group-title="Cine y Series",COMEDY CENTRAL HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx-ComedyCentralHDCentral&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_2187631362225884386171535502" tvg-logo="https://udskgr.zzux45id.xyz/public/images/28feb114-d996-4bdf-acf2-70a2ec5cb9fb.png" group-title="Cine y Series",COMEDY CENTRAL HD+
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_2187631362225884386171535502&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_7258308037326788434731416521" tvg-logo="https://udskgr.zzux45id.xyz/public/images/d63c01ef-960c-425d-9362-5e965082447f.png" group-title="Cine y Series",COMEDY CENTRAL FHD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_7258308037326788434731416521&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx-DiscoveryWorldHD" tvg-logo="https://udskgr.zzux45id.xyz/public/images/107bcdc6-33cf-4f17-9bdf-51ab24e7e191.png" group-title="Cine y Series",Discovery World HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx-DiscoveryWorldHD&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx-DiscoveryWorldHD+" tvg-logo="https://udskgr.zzux45id.xyz/public/images/f6413cb9-3835-4135-b39c-e2627ce582f3.png" group-title="Cine y Series",Discovery World HD+
+https://portal.sotoff.me/api/xuper/live-play?code=cyx-DiscoveryWorldHD%2B&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx-UbicableHD" tvg-logo="https://udskgr.zzux45id.xyz/public/images/cfca88f0-48ec-4b1c-be1e-5905cbb42246.png" group-title="Cine y Series",Unicable HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx-UbicableHD&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_Discoveryscience☆" tvg-logo="https://udskgr.zzux45id.xyz/public/images/c3405961-ace3-4e55-8cb7-52d6cbf16f7c.png" group-title="Cine y Series",DISCOVERY SCIENCE
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_Discoveryscience%E2%98%86&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx-FXNHDCentral" tvg-logo="https://udskgr.zzux45id.xyz/public/images/3edd0aee-56d1-4508-bfae-010488927c98.png" group-title="Cine y Series",Film & Arts HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx-FXNHDCentral&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx-TCM" tvg-logo="https://udskgr.zzux45id.xyz/public/images/9a9a16c0-eea5-4b71-83e0-d2e3ece34e55.png" group-title="Cine y Series",TCM HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx-TCM&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx-IntiHD" tvg-logo="https://udskgr.zzux45id.xyz/public/images/58014850-9b4e-4ea2-9bdd-98639e7dbc24.png" group-title="Cine y Series",Inti HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx-IntiHD&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_EPIX1ESTEHD" tvg-logo="https://udskgr.zzux45id.xyz/public/images/dad5eb59-cc6d-42bf-a64b-6627decd446c.png" group-title="Cine y Series",EPIX 1 ESTE HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_EPIX1ESTEHD&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx-TBS" tvg-logo="https://udskgr.zzux45id.xyz/public/images/2b0ecf7f-c5f9-4fdd-b332-743b0141c562.png" group-title="Cine y Series",TBS HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx-TBS&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx-LasEstrellasHD" tvg-logo="https://udskgr.zzux45id.xyz/public/images/da99be99-fc7d-4f2e-9297-b19fbb0ef2cc.png" group-title="Cine y Series",Las Estrellas Mex HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx-LasEstrellasHD&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx-SyfyHD" tvg-logo="https://udskgr.zzux45id.xyz/public/images/e10825cc-6bba-406d-9a49-2dd05f348eb3.png" group-title="Cine y Series",USA NETWORK HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx-SyfyHD&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx-TNTHD" tvg-logo="https://udskgr.zzux45id.xyz/public/images/9c8298a9-b8d8-4b65-a99b-8685ea8c73fb.png" group-title="Cine y Series",TNT HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx-TNTHD&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_TNT☆" tvg-logo="https://udskgr.zzux45id.xyz/public/images/7f67f0c9-8bce-4558-a7c6-79ec0155f681.png" group-title="Cine y Series",TNT FHD
+https://portal.sotoff.me/api/xuper/live-play?code=TNT%E2%98%86&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx-UniversalChannelHD" tvg-logo="https://udskgr.zzux45id.xyz/public/images/34de67b7-6f6c-4929-9671-37a289a8e988.png" group-title="Cine y Series",UNIVERSAL CHANNEL HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx-UniversalChannelHD&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx-DistritocomediaHD" tvg-logo="https://udskgr.zzux45id.xyz/public/images/66684506-b748-11e9-bfd9-003048de22c4.png" group-title="Cine y Series",DISTRITO COMEDIA HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx-DistritocomediaHD&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_TL Novels" tvg-logo="https://udskgr.zzux45id.xyz/public/images/7b5e0fdd-a514-4bb2-a3fb-7a4abfafb862.png" group-title="Cine y Series",TL Novelas HD
+https://portal.sotoff.me/api/xuper/live-play?code=TL%C2%A0Novels&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_A+" tvg-logo="https://udskgr.zzux45id.xyz/public/images/a759d3fa-3a32-45ce-b4bb-b555e2a8bba2.png" group-title="Cine y Series",HBO MUNDI HD
+https://portal.sotoff.me/api/xuper/live-play?code=A%2B&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_Glitz" tvg-logo="https://udskgr.zzux45id.xyz/public/images/897962be-b748-11e9-9195-003048de22c4.png" group-title="Cine y Series",Glitz HD
+https://portal.sotoff.me/api/xuper/live-play?code=Glitz&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_Europa Europa" tvg-logo="https://udskgr.zzux45id.xyz/public/images/2695d9f7-94d5-4591-9c27-b8defbd240fd.png" group-title="Cine y Series",EUROPA EUROPA HD
+https://portal.sotoff.me/api/xuper/live-play?code=Europa%20Europa&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_CineSonyUSA" tvg-logo="https://udskgr.zzux45id.xyz/public/images/73d6d991-9a19-4b64-a602-da89f279edc9.png" group-title="Cine y Series",LIFETIME US HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_CineSonyUSA&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_EPIX1OESTEHD" tvg-logo="https://udskgr.zzux45id.xyz/public/images/5abbf455-bbb1-46d8-a6bd-7aa44728e3cd.png" group-title="Cine y Series",EPIX 1 OESTE HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_EPIX1OESTEHD&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_EPIX2ESTEHD" tvg-logo="https://udskgr.zzux45id.xyz/public/images/7efe9403-decb-48b5-a6dc-a9b9d7c7a65a.png" group-title="Cine y Series",EPIX 2 ESTE HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_EPIX2ESTEHD&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_EPIXHITSHD" tvg-logo="https://udskgr.zzux45id.xyz/public/images/54dccee5-0cb9-4ba1-a310-38462c4b26d8.png" group-title="Cine y Series",EPIX HITS HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_EPIXHITSHD&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_UNIVERSALPREMIERHD" tvg-logo="https://udskgr.zzux45id.xyz/public/images/04f4b62c-55d3-4f5b-b8ee-213c945c3a46.png" group-title="Cine y Series",UNIVERSAL PREMIER HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_UNIVERSALPREMIERHD&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_UNIVERSALCINEMAHD" tvg-logo="https://udskgr.zzux45id.xyz/public/images/742889d3-bc89-4018-a57f-0ab62fc803c5.png" group-title="Cine y Series",UNIVERSAL CINEMA HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_UNIVERSALCINEMAHD&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_4951487402385684171283290352" tvg-logo="https://udskgr.zzux45id.xyz/public/images/067370ad-8ca4-4769-9889-61822fabf48c.png" group-title="Cine y Series",TNT PERU HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_4951487402385684171283290352&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_8281021868776346888804187365" tvg-logo="https://udskgr.zzux45id.xyz/public/images/ee5b382c-e647-4311-8ef5-aee2f225d24e.png" group-title="Cine y Series",TNT CHILE HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_8281021868776346888804187365&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_2688936919117249876905861143" tvg-logo="https://udskgr.zzux45id.xyz/public/images/b5d68d6d-48b8-4c1f-ad90-7b023168b8db.png" group-title="Cine y Series",TNT COL HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_2688936919117249876905861143&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_4040919898111491302892590008" tvg-logo="https://udskgr.zzux45id.xyz/public/images/c89b74f5-b0fa-4d16-b90e-859bcd37ba48.png" group-title="Cine y Series",TNT SERIES COL HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_4040919898111491302892590008&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_A21140F316C14602D1052EAA1CF2" tvg-logo="https://udskgr.zzux45id.xyz/public/images/7ed7f53b-d9c7-4f1e-b78f-c49b84acdcbe.png" group-title="Cine y Series",TNT NOVELAS HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_A21140F316C14602D1052EAA1CF2&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx-ATV" tvg-logo="https://udskgr.zzux45id.xyz/public/images/0cdba5e5-c807-4d70-9e0f-8cfa5e64e9ae.png" group-title="Cine y Series",ATV
+https://portal.sotoff.me/api/xuper/live-play?code=cyx-ATV&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_ATVPlusHD☆" tvg-logo="https://udskgr.zzux45id.xyz/public/images/4e74e737-5f58-4099-984c-9704040421c9.png" group-title="Cine y Series",ATV Plus HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_ATVPlusHD%E2%98%86&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_8901554045600803735481028933" tvg-logo="https://udskgr.zzux45id.xyz/public/images/b03e51d7-4fed-4378-84f4-cc79829ec03b.png" group-title="Cine y Series",GOLDEN PREMIER 2 HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_8901554045600803735481028933&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_3783650320514034312427461941" tvg-logo="https://udskgr.zzux45id.xyz/public/images/570364ce-4e7c-4e5c-a3ed-6ca7b61cdbe1.png" group-title="Cine y Series",ALQUILER Cinema Familia
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_3783650320514034312427461941&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_0143518877477436159145513898" tvg-logo="https://udskgr.zzux45id.xyz/public/images/38c9c28b-42b5-4eac-8a71-6142c241c64a.png" group-title="Cine y Series",ALQUILER Cinema Horror
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_0143518877477436159145513898&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_2921694528640454676589519949" tvg-logo="https://udskgr.zzux45id.xyz/public/images/1b130393-5918-47fa-a794-ce6d4f3b1d29.png" group-title="Cine y Series",ALQUILER Cinema Dreamworks
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_2921694528640454676589519949&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_8201827157307380367538014692" tvg-logo="https://udskgr.zzux45id.xyz/public/images/2465bce0-1355-4754-a7c4-d2e28c2ddfbb.png" group-title="Cine y Series",ALQUILER Cinema Accion
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_8201827157307380367538014692&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_3gSEVhsn1R052dxuoJ7CYaHB" tvg-logo="https://udskgr.zzux45id.xyz/public/images/b1e0f168-b22c-41ed-82de-b8fb0da8419a.png" group-title="Cine y Series",UNIVERSAL COMEDY HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_3gSEVhsn1R052dxuoJ7CYaHB&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_2rfLBtHyCicjQz9KRKopcckN" tvg-logo="https://udskgr.zzux45id.xyz/public/images/8369ea2b-085f-4d92-a1fa-e6da25d47036.png" group-title="Cine y Series",UNIVERSAL CRIME HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_2rfLBtHyCicjQz9KRKopcckN&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_8644887437449308412478083822" tvg-logo="https://udskgr.zzux45id.xyz/public/images/a588e062-6f42-4199-87bc-0ef115ae13c2.png" group-title="Cine y Series", UNIVERSAL REALITY HD 
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_8644887437449308412478083822&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_4915945923048718705699" tvg-logo="https://udskgr.zzux45id.xyz/public/images/f02bf414-0613-4882-835c-e22e37f44728.png" group-title="Cine y Series",UNIVERSAL KIDS HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_4915945923048718705699&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_195581355696998736333132" tvg-logo="https://udskgr.zzux45id.xyz/public/images/a99b1da8-420c-4a1d-9f70-96a81defd611.png" group-title="Cine y Series",TV ONE HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_195581355696998736333132&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_97633231612901999672662" tvg-logo="https://udskgr.zzux45id.xyz/public/images/5a1df970-e23b-418a-bbff-ed2627456b9e.png" group-title="Cine y Series",NICK EAST HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_97633231612901999672662&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_44023869857173947843221" tvg-logo="https://udskgr.zzux45id.xyz/public/images/5438411e-fcc0-49f6-b2c8-918fedbe3d47.png" group-title="Cine y Series",CALLE 13 HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_44023869857173947843221&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_544808695394658" tvg-logo="https://udskgr.zzux45id.xyz/public/images/f9006e96-b625-454b-87ca-7bd11d6c1490.png" group-title="Cine y Series",NEOX HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_544808695394658&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_88196039821476194" tvg-logo="https://udskgr.zzux45id.xyz/public/images/ef5388de-135c-4ba0-a95c-7bb17e6cf024.png" group-title="Cine y Series",CANAL DE LAS ESTRELLA
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_88196039821476194&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_9089168349015639" tvg-logo="https://udskgr.zzux45id.xyz/public/images/4c295aed-12d5-4dd5-bb23-cee4f0c094e4.png" group-title="Cine y Series",EPIX 1 HITS HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_9089168349015639&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_33899278092243957" tvg-logo="https://udskgr.zzux45id.xyz/public/images/8fcd79d9-ced6-46fb-a6eb-ec15cc2ada7d.png" group-title="Cine y Series",HBO2 Central HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_33899278092243957&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_45902010884986" tvg-logo="https://udskgr.zzux45id.xyz/public/images/e4f34d39-f83f-4a4b-836e-923ae25b8ad9.png" group-title="Cine y Series",SHOWTIME 2 HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_45902010884986&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_268515631046065" tvg-logo="https://udskgr.zzux45id.xyz/public/images/6b1692ef-9b9f-472b-937b-ae82d27d4097.png" group-title="Cine y Series",SHOWTIME EAST HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_268515631046065&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_874469177374012" tvg-logo="https://udskgr.zzux45id.xyz/public/images/be4ed6e2-f68e-4ed6-869c-3b3782452b7f.png" group-title="Cine y Series",SHOWTIME EXTREME HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_874469177374012&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_9997752070774716" tvg-logo="https://udskgr.zzux45id.xyz/public/images/6dfee0c7-8c37-4a53-ab24-c6591cc78846.png" group-title="Cine y Series",TELEMUNDO CHICAGO HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_9997752070774716&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_6196149070813012" tvg-logo="https://udskgr.zzux45id.xyz/public/images/fcaefe08-7937-4e38-a589-e5d7dfff0c35.png" group-title="Cine y Series",CINEMA VIP 01 HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_6196149070813012&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_36500962871796188" tvg-logo="https://udskgr.zzux45id.xyz/public/images/7837ec0b-ff0c-4f70-aeb5-6a64c07e992f.png" group-title="Cine y Series",CINEMA VIP 02 HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_36500962871796188&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_0910979687969874311" tvg-logo="https://udskgr.zzux45id.xyz/public/images/7ff71d64-3900-4e44-8075-a8df9adc3eba.png" group-title="Cine y Series",CINEMA VIP 03 HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_0910979687969874311&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_036938736532857" tvg-logo="https://udskgr.zzux45id.xyz/public/images/784454fa-bb38-43fa-947e-7df2db40996a.png" group-title="Cine y Series",CINEMA VIP 04 HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_036938736532857&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_1695358190132636842" tvg-logo="https://udskgr.zzux45id.xyz/public/images/f361cc66-e220-404c-8a67-d4da4fd28d6c.png" group-title="Cine y Series",CINEMA VIP 05 HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_1695358190132636842&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_9698975213788453382" tvg-logo="https://udskgr.zzux45id.xyz/public/images/f0a671e6-6470-462b-a570-591ab523019d.png" group-title="Cine y Series",CINEMA VIP 06 HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_9698975213788453382&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_366774387596623138" tvg-logo="https://udskgr.zzux45id.xyz/public/images/c567fb87-4a8f-47e3-93a0-55e58eed72ac.png" group-title="Cine y Series",CINEMA VIP 07 HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_366774387596623138&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_6652862082712146312" tvg-logo="https://udskgr.zzux45id.xyz/public/images/58ae49e6-0b82-4521-8a12-461022229f2a.png" group-title="Cine y Series",CINEMA VIP 08 HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_6652862082712146312&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_99953590559731433" tvg-logo="https://udskgr.zzux45id.xyz/public/images/eda4f814-72df-4c10-9690-0a510f0f9b0e.png" group-title="Cine y Series",CINEMA VIP 09 HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_99953590559731433&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_630358541573972396" tvg-logo="https://udskgr.zzux45id.xyz/public/images/2e3935a2-887f-4eed-b7b6-95c2e95eada8.png" group-title="Cine y Series",CINEMA VIP 10 HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_630358541573972396&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_12924403421051538" tvg-logo="https://udskgr.zzux45id.xyz/public/images/527a7234-93c0-4d39-8bc2-86b44a84e8e1.png" group-title="Cine y Series",CINEMA VIP 11 HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_12924403421051538&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_117853561493429427" tvg-logo="https://udskgr.zzux45id.xyz/public/images/1cce95a3-4cdb-4ec2-b389-9d46a6b1faaf.png" group-title="Cine y Series",CINEMA VIP 12 HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_117853561493429427&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_4397460864780123623" tvg-logo="https://udskgr.zzux45id.xyz/public/images/202112f0-c628-4ef4-8614-f84dcef22bf4.png" group-title="Cine y Series",CINEMA VIP 13 HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_4397460864780123623&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_321348813821125221" tvg-logo="https://udskgr.zzux45id.xyz/public/images/ef374227-22ee-47b6-a9e4-57547d97d92a.png" group-title="Cine y Series",CINEMA VIP 14 HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_321348813821125221&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_3930244761750605" tvg-logo="https://udskgr.zzux45id.xyz/public/images/9933e472-de07-416c-b3c8-5ac486d6f735.png" group-title="Cine y Series",CINEMA VIP 15 HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_3930244761750605&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_1410693883833035655" tvg-logo="https://udskgr.zzux45id.xyz/public/images/47c31418-e191-4b69-83f0-92e99c2047ef.png" group-title="Cine y Series",CINEMA VIP 16 HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_1410693883833035655&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_86002786378712391" tvg-logo="https://udskgr.zzux45id.xyz/public/images/992024e4-a9dc-4232-a7f5-950cb7364817.png" group-title="Cine y Series",CINEMA VIP 17 HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_86002786378712391&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_2310634304810684631" tvg-logo="https://udskgr.zzux45id.xyz/public/images/ae167477-01aa-48f0-9775-d20ae9e12d98.png" group-title="Cine y Series",CINEMA VIP 18 HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_2310634304810684631&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_64486357605659894" tvg-logo="https://udskgr.zzux45id.xyz/public/images/1b16395a-60e9-4424-a8a3-27eaa666caf9.png" group-title="Cine y Series",CINEMA VIP INFANTIL HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_64486357605659894&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_AZCinemaMX☆" tvg-logo="https://udskgr.zzux45id.xyz/public/images/9ef1da9b-ecad-4688-b3d2-266698422f16.png" group-title="Cine y Series",AZ CINEMA FHD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_AZCinemaMX%E2%98%86&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_CINELATINOHD☆" tvg-logo="https://udskgr.zzux45id.xyz/public/images/d7c0c45b-bf47-4d83-94dd-039a66f34fc5.png" group-title="Cine y Series",CINE LATINO HD
+https://portal.sotoff.me/api/xuper/live-play?code=CINELATINOHD%E2%98%86&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_58695557666275272017" tvg-logo="https://udskgr.zzux45id.xyz/public/images/a89bb668-f4cd-4dc6-855c-71903b630fed.png" group-title="Cine y Series",CINEMA Dinamita
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_58695557666275272017&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_38083549705109844991631" tvg-logo="https://udskgr.zzux45id.xyz/public/images/ea3cb67a-b3bf-4624-8cf5-4a9a30d41f6c.png" group-title="Cine y Series",CINEMA+ 02
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_38083549705109844991631&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_4728801509847131869245" tvg-logo="https://udskgr.zzux45id.xyz/public/images/78c11a51-f0e0-49f1-b0be-6570b5dbeeec.png" group-title="Cine y Series",CINEMA+ 03
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_4728801509847131869245&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_DEPELICULAPLUS☆" tvg-logo="https://udskgr.zzux45id.xyz/public/images/6f8863c6-b971-4586-b77f-f18c622a8f92.png" group-title="Cine y Series",De Pelicula Plus FHD
+https://portal.sotoff.me/api/xuper/live-play?code=DEPELICULAPLUS%E2%98%86&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_66997116967047010705551719" tvg-logo="https://udskgr.zzux45id.xyz/public/images/339ddbc7-0334-4515-a6b4-6d9fcfadaeda.png" group-title="Cine y Series",EPIX 1 HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_66997116967047010705551719&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_36967856586604965138" tvg-logo="https://udskgr.zzux45id.xyz/public/images/7e238504-40e8-4cbd-9a46-4701dc5247bc.png" group-title="Cine y Series",FX HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_36967856586604965138&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_GOLDENPLUS☆" tvg-logo="https://udskgr.zzux45id.xyz/public/images/c3be5bbc-a408-414b-801b-aba17b489460.png" group-title="Cine y Series",GOLDEN PLUS MX FHD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_GOLDENPLUS%E2%98%86&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_354592115773659000267304" tvg-logo="https://udskgr.zzux45id.xyz/public/images/170a1ad3-6806-4810-b5f2-f471f4349c3e.png" group-title="Cine y Series",HBO 2 HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_354592115773659000267304&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_4252803144830327271795970125" tvg-logo="https://udskgr.zzux45id.xyz/public/images/17ba9d1a-6257-4de4-bd09-0979220c2e6b.png" group-title="Cine y Series",HOLLYWOOD HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_4252803144830327271795970125&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_51908143090461782857197" tvg-logo="https://udskgr.zzux45id.xyz/public/images/7692a221-be96-46ca-a850-137b32c7dd78.png" group-title="Cine y Series",KANAL D EN ESPAÑOL
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_51908143090461782857197&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_MORBIDOTV☆" tvg-logo="https://udskgr.zzux45id.xyz/public/images/afef4132-464c-4534-873d-f18f614dfb03.png" group-title="Cine y Series",MORBIDO TV
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_MORBIDOTV%E2%98%86&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_5294207723257768160915029213" tvg-logo="https://udskgr.zzux45id.xyz/public/images/be5ebcbe-ab65-44c7-b6e9-191cb70a2811.png" group-title="Cine y Series",MOVISTAR ESTRENOS HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_5294207723257768160915029213&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_Pasiones☆" tvg-logo="https://udskgr.zzux45id.xyz/public/images/87132e36-0ddf-492a-a467-2f3a83f47909.png" group-title="Cine y Series",Pasiones
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_Pasiones%E2%98%86&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_ShowtimeBeyondUSA☆" tvg-logo="https://udskgr.zzux45id.xyz/public/images/7025901c-8900-44b4-8adf-20fb2ff19185.png" group-title="Cine y Series",SHOWTIME BEYOND HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_ShowtimeBeyondUSA%E2%98%86&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_Showtime☆" tvg-logo="https://udskgr.zzux45id.xyz/public/images/120d7f4d-e993-4c55-b312-de4ee93d673e.png" group-title="Cine y Series",SHOWTIME
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_Showtime%E2%98%86&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_89540822077754668971" tvg-logo="https://udskgr.zzux45id.xyz/public/images/e9411b70-9d8c-4e21-b537-5fe49ed5309e.png" group-title="Cine y Series",SHOWTIME WEST HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_89540822077754668971&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_6881663134855009507959438865" tvg-logo="https://udskgr.zzux45id.xyz/public/images/5197221e-df07-4f7b-a8f6-24b38ad6b33c.png" group-title="Cine y Series",STAR CHANNEL HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_6881663134855009507959438865&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_tlNovela SD" tvg-logo="https://udskgr.zzux45id.xyz/public/images/76741d0a-49e5-4392-975d-94e444b4fbb3.png" group-title="Cine y Series",TLNOVELAS HD
+https://portal.sotoff.me/api/xuper/live-play?code=tlNovela%20SD&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx-LatinaHD" tvg-logo="https://udskgr.zzux45id.xyz/public/images/ef83ebe7-17bf-46d4-b2ac-209083533a76.png" group-title="Cine y Series",Latina HD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx-LatinaHD&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_LATINAPE☆" tvg-logo="https://udskgr.zzux45id.xyz/public/images/f159ced8-bcc3-496d-abb9-e4f06dacd564.png" group-title="Cine y Series",Latina HD+
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_LATINAPE%E2%98%86&ext=.m3u8
+#EXTINF:-1 tvg-id="xu_live_cyx_892AEEBF76009F9FC5F8C8" tvg-logo="https://udskgr.zzux45id.xyz/public/images/b445317f-0cff-4d31-a2e2-65abde1fe719.png" group-title="Cine y Series",Latina FHD
+https://portal.sotoff.me/api/xuper/live-play?code=cyx_892AEEBF76009F9FC5F8C8&ext=.m3u8
