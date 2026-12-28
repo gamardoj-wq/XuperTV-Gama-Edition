@@ -828,6 +828,31 @@ Reaplicar los puntos 1 y 2 (el 3 y 4 son configuración de usuario) o conservar 
       **12 en paralelo con 5 s** para no descartar canales lentos (la lista
       curada de SuperXLatino respondía 39/40 con 6 s y solo ~89 % con 3,5 s).
 
+176. **SotoFlix TV en vivo carga la lista completa (corregido «solo carga un canal»)**
+    - Reporte del usuario: la tarjeta «SotoFlix TV en vivo» del Catálogo IPTV
+      solo cargaba un canal.
+    - Causa: con el filtro de favoritos de la entrada 174, la tarjeta solo
+      cargaba favoritos de esa lista; el único que coincidía era
+      «13T (720p)» de SotoFlix, porque comparte URL con el favorito
+      «13 Teleseries (720p)» de Nova TV (`fb_custom_nova_tv_my14i47h_181`).
+      La lista completa y la fuente de TV sí tenían los 2.541 canales.
+    - `ui/js/app.js`: nueva marca `full:!0` en los presets `sotoflix_tv` y
+      `sotoflix_cine_series` y helper `xpIptvIsFullList` (también reconoce
+      los ids `sotoflix_*` ya guardados en `xuper_m3u_addons`). Las tarjetas
+      SotoFlix muestran «Cargar lista completa en el menú de canales» y
+      cargan todos sus canales; el resto de listas del catálogo sigue
+      cargando solo favoritos. Textos del catálogo actualizados.
+    - `ui/index.html`: cache-buster `js/app.js?v=3.1.195-gama`.
+    - Verificado en real (CDP): con «Comprobar señal: No», la tarjeta
+      **SotoFlix TV en vivo** carga **2.541 canales** (aviso «SotoFlix TV en
+      vivo: 2541 canales cargados en el menú de canales»; empieza por GEN,
+      WIN Sports COL HD…) y queda «2,5k canales cargados»; **SotoFlix Cine y
+      Series** carga **136 canales** (NETFLIX HD, Cinemax HD, Warner HD…).
+      Con «Comprobar señal: Sí» inicia la comprobación de los 2.541 y
+      «Cargar ya sin comprobar» los carga igualmente. La tarjeta **Nova TV**
+      sigue mostrando «Cargar favoritos en el menú de canales».
+    - Perfil de prueba restaurado (83 favoritos) y `xuper_iptv_check` en `"1"`.
+
 175. **Listas de SotoFlix cargadas desde `SotoFlix-\estable-v2\catalogo`**
     - Petición del usuario: cargar en las listas de canales el catálogo
       extraído en `C:\laragon\www\SotoFlix-\estable-v2\catalogo`.
